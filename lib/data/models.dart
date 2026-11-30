@@ -44,6 +44,8 @@ class MuestreoAnden {
   final int cajasRecibidas;
   final int canastos; // canastos muestrados
   final int frutaMuestra; // frutos totales inspeccionados
+  /// Campo legado de SQLite/Supabase; se conserva vacío por compatibilidad.
+  /// Ya no se captura ni se muestra en la aplicación.
   final String licencia;
   final double? gradosBrix;
   final double? peso;
@@ -91,7 +93,7 @@ class MuestreoAnden {
     required this.cajasRecibidas,
     required this.canastos,
     required this.frutaMuestra,
-    required this.licencia,
+    this.licencia = '',
     this.gradosBrix,
     this.peso,
     required this.frutosLarva,
@@ -156,7 +158,7 @@ class MuestreoAnden {
         cajasRecibidas: m['cajas_recibidas'] as int,
         canastos: m['canastos'] as int,
         frutaMuestra: m['fruta_muestra'] as int,
-        licencia: m['licencia'] as String,
+        licencia: (m['licencia'] as String?) ?? '',
         gradosBrix: (m['grados_brix'] as num?)?.toDouble(),
         peso: (m['peso'] as num?)?.toDouble(),
         frutosLarva: m['frutos_larva'] as int,
