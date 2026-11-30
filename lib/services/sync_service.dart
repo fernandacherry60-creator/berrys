@@ -223,9 +223,8 @@ class SyncService extends ChangeNotifier {
   /// acepto; ante cualquier fallo el registro permanece 'pendiente' local
   /// para reintentarse despues. Nunca se pierde informacion.
   ///
-  /// Se usa insert simple (no upsert) porque la llave de la app solo tiene
-  /// permiso de INSERT. Si el uuid ya existe (codigo 23505), significa que
-  /// un intento anterior si llego al servidor: se considera sincronizado.
+  /// Se usa upsert por uuid; las políticas RLS de propietario y administrador
+  /// limitan las actualizaciones y evitan duplicados.
   Future<bool> _subirRegistro(String tabla, Map<String, Object?> row) async {
     try {
       final client = Supabase.instance.client;
