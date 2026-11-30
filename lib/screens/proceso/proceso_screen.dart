@@ -56,7 +56,7 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
   final _pesoGramos = TextEditingController();
   final _larvas = TextEditingController(text: '0');
   final _empacableManual = TextEditingController();
-  String _presentacion = '6 oz';
+  String _presentacion = '6z';
   List<String> _ranchos = [];
   String? _rancho;
   bool _guardando = false;
@@ -299,8 +299,8 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
         DropdownButtonFormField<String>(
           value: _presentacion,
           decoration: const InputDecoration(labelText: 'Presentación'),
-          items: const ['6 oz', '6z'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
-          onChanged: (v) => setState(() => _presentacion = v ?? '6 oz'),
+          items: const ['6z'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+          onChanged: (v) => setState(() => _presentacion = v ?? '6z'),
         ),
         const SizedBox(height: 12),
         TextFormField(controller: _cuadrilla, decoration: const InputDecoration(labelText: 'Cuadrilla embaladora')),
