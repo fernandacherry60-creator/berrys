@@ -159,7 +159,7 @@ class SyncService extends ChangeNotifier {
                     .from('evidencias-muestreos')
                     .download(remotePath);
                 final nombre = path_util.basename(remotePath);
-                final destino = path_util.join(carpeta.path, 'nube_$uuid_$nombre');
+                final destino = path_util.join(carpeta.path, 'nube_${uuid}_$nombre');
                 final archivo = File(destino);
                 if (!await archivo.exists()) {
                   await archivo.writeAsBytes(bytes, flush: true);
