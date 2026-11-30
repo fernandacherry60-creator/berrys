@@ -193,210 +193,218 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final r = _r;
-    final pct = _pct;
-    final pctP = _pctProceso;
-    return Scaffold(
-      appBar: AppBar(title: Text('Fruta proceso - ${widget.cultivo}')),
-      body: Column(
+
+  int _paso = 0;
+
+  Widget _indicadorPaso(String titulo, int numero) {
+    final activo = _paso == numero;
+    return Expanded(
+      child: Column(
         children: [
-          const BannerConexion(),
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-              children: [
-                const TituloSeccion('Datos del muestreo'),
-                Row(
-                  children: [
-                    Expanded(
-                      child: InputDecorator(
-                        decoration:
-                            const InputDecoration(labelText: 'Fecha'),
-                        child: Text(
-                          DateFormat('dd/MM/yyyy').format(_fecha),
-                          style: const TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.w600),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: DropdownButtonFormField<String>(
-                        // Deprecacion de 'value' conocida: se deja igual
-                        // que en el resto de la app a proposito.
-                        value: _rancho,
-                        decoration:
-                            const InputDecoration(labelText: 'Rancho'),
-                        items: [
-                          for (final r in _ranchos)
-                            DropdownMenuItem(value: r, child: Text(r)),
-                        ],
-                        onChanged: (v) => setState(() => _rancho = v),
-                      ),
-                    ),
-                  ],
-                ),
-                const TituloSeccion('Formato de muestreo'),
-                DropdownButtonFormField<String>(
-                  value: _presentacion,
-                  decoration: const InputDecoration(labelText: 'Presentación'),
-                  items: const ['6 oz', '6z'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
-                  onChanged: (v) => setState(() => _presentacion = v ?? '6 oz'),
-                ),
-                const SizedBox(height: 10),
-                TextFormField(controller: _cuadrilla, decoration: const InputDecoration(labelText: 'Cuadrilla embaladora')),
-                const SizedBox(height: 10),
-                Row(children: [
-                  Expanded(child: TextFormField(controller: _pesoGramos, keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))], decoration: const InputDecoration(labelText: 'Peso (gramos)'))),
-                  const SizedBox(width: 10),
-                  Expanded(child: TextFormField(controller: _larvas, keyboardType: TextInputType.number, inputFormatters: [FilteringTextInputFormatter.digitsOnly], decoration: const InputDecoration(labelText: 'Frutos con larvas'))),
-                ]),
-                const SizedBox(height: 10),
-                Row(children: [
-                  Expanded(child: TextFormField(controller: _cajas, keyboardType: TextInputType.number, inputFormatters: [FilteringTextInputFormatter.digitsOnly], decoration: const InputDecoration(labelText: 'Cajas'), onChanged: (_) => setState(() {}))),
-                  const SizedBox(width: 10),
-                  Expanded(child: TextFormField(controller: _frutos, keyboardType: TextInputType.number, inputFormatters: [FilteringTextInputFormatter.digitsOnly], decoration: const InputDecoration(labelText: 'Frutos inspeccionados'), onChanged: (_) => setState(() {}))),
-                ]),
-                const SizedBox(height: 10),
-                TextFormField(controller: _taras, keyboardType: TextInputType.number, inputFormatters: [FilteringTextInputFormatter.digitsOnly], decoration: const InputDecoration(labelText: 'Taras'), onChanged: (_) => setState(() {})),
-                const SizedBox(height: 10),
-                TextFormField(controller: _empacableManual, keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))], decoration: const InputDecoration(labelText: 'Porcentaje empacable (%)', helperText: 'Captura manual obligatoria, de 0 a 100')),
-                const SizedBox(height: 14),
-                // v1.4: defectos agrupados por area de enfoque, como la
-                // columna izquierda de la hoja de la clienta.
-                for (final area in kAreasActivas) ...[
-                  TituloSeccion(
-                      'Defectos - ${kEtiquetaArea[area] ?? area}'),
-                  for (final d in kDefectosProceso)
-                    if (d.area == area)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            ContadorDefecto(
-                              label: d.etiqueta,
-                              valor: _conteos[d.nombre] ?? 0,
-                              onChanged: (v) => setState(
-                                  () => _conteos[d.nombre] = v),
-                            ),
-                            if ((_conteos[d.nombre] ?? 0) > 0)
-                              Padding(
-                                padding: const EdgeInsets.only(
-                                    left: 4, top: 3),
-                                child: Text(
-                                  _totalFrutos > 0
-                                      ? '${(pct[d.nombre] ?? 0).toStringAsFixed(1)}% de la muestra'
-                                      : 'Indica los frutos totales para calcular el %',
-                                  style: const TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.inkSoft),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                ],
-                // v1.5: las areas van AL FINAL y sin barras. Total de
-                // defectos y potencial empacable si conservan semaforo:
-                // esos si son metricas que la clienta evalua.
-                const TituloSeccion('Áreas de enfoque'),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(14),
-                    child: Column(
-                      children: [
-                        const Padding(
-                          padding: EdgeInsets.only(bottom: 8),
-                          child: Text(
-                            'Referencia: a qué área corresponde cada '
-                            'defecto contado.',
-                            style: TextStyle(
-                                fontSize: 12, color: AppColors.inkSoft),
-                          ),
-                        ),
-                        for (final a in kAreasActivas)
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 4),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                    child: Text(kEtiquetaArea[a] ?? a,
-                                        style: const TextStyle(
-                                            fontWeight: FontWeight.w600))),
-                                Text(
-                                  '${(r.porArea[a] ?? 0).toStringAsFixed(1)} %',
-                                  style: const TextStyle(
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.inkSoft),
-                                ),
-                              ],
-                            ),
-                          ),
-                        const Divider(height: 22),
-                        Row(
-                          children: [
-                            const Expanded(
-                                child: Text('Total de defectos',
-                                    style: TextStyle(
-                                        fontWeight: FontWeight.w800))),
-                            ChipSemaforo(
-                              texto:
-                                  '${r.totalDefectos.toStringAsFixed(1)} %',
-                              nivel: r.totalDefectos >= 20
-                                  ? 'danger'
-                                  : (r.totalDefectos >= 10 ? 'warn' : 'ok'),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            const Expanded(
-                                child: Text('Potencial empacable',
-                                    style: TextStyle(
-                                        fontWeight: FontWeight.w800))),
-                            ChipSemaforo(
-                              texto:
-                                  '${r.potencialEmpacable.toStringAsFixed(1)} %',
-                              nivel: nivelPotencialEmpacable(
-                                  r.potencialEmpacable),
-                            ),
-                          ],
-                        ),
-                        const Padding(
-                          padding: EdgeInsets.only(top: 6),
-                          child: Text(
-                            'Verde + quebrada + malformada + extra chica. '
-                            'Verde hasta 15%, ámbar 15-20%, rojo 20% o más.',
-                            style: TextStyle(
-                                fontSize: 11.5, color: AppColors.inkSoft),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                ElevatedButton(
-                  onPressed: _guardando ? null : _guardar,
-                  child: _guardando
-                      ? const SizedBox(
-                          width: 22,
-                          height: 22,
-                          child: CircularProgressIndicator(
-                              strokeWidth: 2.5, color: Colors.white))
-                      : const Text('Revisar y guardar'),
-                ),
-                const SizedBox(height: 16),
-              ],
-            ),
+          CircleAvatar(
+            radius: 15,
+            backgroundColor: activo ? AppColors.primary : AppColors.line,
+            child: Text('${numero + 1}', style: TextStyle(
+              color: activo ? Colors.white : AppColors.inkSoft,
+              fontWeight: FontWeight.w700,
+            )),
           ),
+          const SizedBox(height: 5),
+          Text(titulo, textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 11, fontWeight: activo ? FontWeight.w800 : FontWeight.w500)),
         ],
       ),
+    );
+  }
+
+  Widget _datosPage() {
+    final r = _r;
+    final pct = _pct;
+    return ListView(
+      key: const PageStorageKey('captura-datos'),
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+      children: [
+        const TituloSeccion('Captura de datos'),
+        Row(children: [
+          Expanded(child: InputDecorator(
+            decoration: const InputDecoration(labelText: 'Fecha'),
+            child: Text(DateFormat('dd/MM/yyyy').format(_fecha)),
+          )),
+          const SizedBox(width: 10),
+          Expanded(child: DropdownButtonFormField<String>(
+            value: _rancho,
+            decoration: const InputDecoration(labelText: 'Rancho'),
+            items: [for (final v in _ranchos) DropdownMenuItem(value: v, child: Text(v))],
+            onChanged: (v) => setState(() => _rancho = v),
+          )),
+        ]),
+        const SizedBox(height: 12),
+        TextFormField(
+          controller: _frutos,
+          keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          decoration: const InputDecoration(labelText: 'Frutos inspeccionados'),
+          onChanged: (_) => setState(() {}),
+        ),
+        const SizedBox(height: 8),
+        for (final area in kAreasActivas) ...[
+          TituloSeccion('Defectos - ${kEtiquetaArea[area] ?? area}'),
+          for (final d in kDefectosProceso)
+            if (d.area == area)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ContadorDefecto(
+                      label: d.etiqueta,
+                      valor: _conteos[d.nombre] ?? 0,
+                      onChanged: (v) => setState(() => _conteos[d.nombre] = v),
+                    ),
+                    if ((_conteos[d.nombre] ?? 0) > 0)
+                      Padding(
+                        padding: const EdgeInsets.only(left: 4, top: 3),
+                        child: Text(
+                          _totalFrutos > 0
+                            ? '${(pct[d.nombre] ?? 0).toStringAsFixed(1)}% de la muestra'
+                            : 'Indica los frutos totales para calcular el %',
+                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.inkSoft),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+        ],
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(children: [
+              const Text('Áreas de enfoque: referencia del origen de cada defecto.'),
+              for (final area in kAreasActivas)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Row(children: [
+                    Expanded(child: Text(kEtiquetaArea[area] ?? area)),
+                    Text('${(r.porArea[area] ?? 0).toStringAsFixed(1)} %'),
+                  ]),
+                ),
+            ]),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _formatoPage() {
+    return ListView(
+      key: const PageStorageKey('formato-muestreo'),
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+      children: [
+        const TituloSeccion('Formato de muestreo'),
+        DropdownButtonFormField<String>(
+          value: _presentacion,
+          decoration: const InputDecoration(labelText: 'Presentación'),
+          items: const ['6 oz', '6z'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+          onChanged: (v) => setState(() => _presentacion = v ?? '6 oz'),
+        ),
+        const SizedBox(height: 12),
+        TextFormField(controller: _cuadrilla, decoration: const InputDecoration(labelText: 'Cuadrilla embaladora')),
+        const SizedBox(height: 12),
+        Row(children: [
+          Expanded(child: TextFormField(
+            controller: _pesoGramos,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+            decoration: const InputDecoration(labelText: 'Peso en gramos'),
+          )),
+          const SizedBox(width: 10),
+          Expanded(child: TextFormField(
+            controller: _larvas,
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            decoration: const InputDecoration(labelText: 'Frutos con larvas'),
+          )),
+        ]),
+        const SizedBox(height: 12),
+        Row(children: [
+          Expanded(child: TextFormField(
+            controller: _cajas,
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            decoration: const InputDecoration(labelText: 'Cajas'),
+            onChanged: (_) => setState(() {}),
+          )),
+          const SizedBox(width: 10),
+          Expanded(child: TextFormField(
+            controller: _taras,
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            decoration: const InputDecoration(labelText: 'Taras'),
+            onChanged: (_) => setState(() {}),
+          )),
+        ]),
+        const SizedBox(height: 12),
+        TextFormField(
+          controller: _empacableManual,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+          decoration: const InputDecoration(
+            labelText: 'Porcentaje empacable (%)',
+            helperText: 'Captura manual obligatoria, de 0 a 100',
+          ),
+        ),
+        const SizedBox(height: 12),
+        Text('Porcentaje de proceso: ${_pctProceso.pct?.toStringAsFixed(1) ?? '-'}%',
+          style: const TextStyle(fontWeight: FontWeight.w700)),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('Fruta proceso - ${widget.cultivo}')),
+      body: Column(children: [
+        const BannerConexion(),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 12, 18, 8),
+          child: Row(children: [
+            _indicadorPaso('Captura de datos', 0),
+            _indicadorPaso('Formato', 1),
+            _indicadorPaso('Resultado', 2),
+          ]),
+        ),
+        Expanded(child: _paso == 0 ? _datosPage() : _formatoPage()),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 18),
+          child: Row(children: [
+            if (_paso > 0)
+              Expanded(child: OutlinedButton(
+                onPressed: _guardando ? null : () => setState(() => _paso = 0),
+                child: const Text('Regresar'),
+              )),
+            if (_paso > 0) const SizedBox(width: 10),
+            Expanded(child: ElevatedButton(
+              onPressed: _guardando ? null : () {
+                if (_paso == 0) {
+                  if (_rancho == null || _rancho!.isEmpty) {
+                    _aviso('Selecciona el rancho');
+                    return;
+                  }
+                  if (_totalFrutos <= 0 || _totalConteos > _totalFrutos) {
+                    _aviso('Revisa el total de frutos inspeccionados y los defectos capturados');
+                    return;
+                  }
+                  setState(() => _paso = 1);
+                } else {
+                  _guardar();
+                }
+              },
+              child: Text(_paso == 0 ? 'Continuar al formato' : 'Ver resultado'),
+            )),
+          ]),
+        ),
+      ]),
     );
   }
 }
