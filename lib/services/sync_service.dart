@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as path_util;
+import 'package:path_provider/path_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../data/database.dart';
@@ -102,12 +103,107 @@ class SyncService extends ChangeNotifier {
           }
         }
       }
+      // Descargar también los registros visibles para esta cuenta:
+      // un trabajador recibe los propios y el administrador recibe todos
+      // los autorizados por las políticas RLS del proyecto.
+      await _descargarRegistros(d);
     } catch (e) {
       debugPrint('Error general de sincronización: $e');
     } finally {
       sincronizando = false;
       await refrescarPendientes();
     }
+  }
+
+
+  Future<void> _descargarRegistros(dynamic db) async {
+    final client = Supabase.instance.client;
+    for (final tabla in ['muestreos_anden', 'muestreos_proceso']) {
+      final remotos = await client.from(tabla).select();
+      for (final remotoRaw in remotos) {
+        final remoto = Map<String, dynamic>.from(remotoRaw as Map);
+        final uuid = remoto['uuid'] as String?;
+        if (uuid == null || uuid.isEmpty) continue;
+        final email = (remoto['usuario_email'] as String? ?? '').toLowerCase();
+        if (email.isEmpty) continue;
+        final userId = await _idLocalPara(db, remoto, email);
+        final existentes = await db.query(
+          tabla, where: 'uuid = ?', whereArgs: [uuid], limit: 1,
+        );
+        if (existentes.isNotEmpty &&
+            existentes.first['sync_status'] == 'pendiente') {
+          // No pisar cambios locales que aún no llegaron a la nube.
+          continue;
+        }
+        final local = Map<String, Object?>.from(remoto);
+        local.remove('owner_id');
+        local.remove('usuario_email');
+        local.remove('usuario_nombre');
+        local.remove('usuario_puesto');
+        local.remove('id');
+        local['user_id'] = userId;
+        local['sync_status'] = 'sincronizado';
+        final defectos = local['defectos_json'];
+        if (defectos is! String) local['defectos_json'] = jsonEncode(defectos ?? {});
+        if (tabla == 'muestreos_anden') {
+          local['licencia'] = '';
+          final fotos = local['fotos_json'];
+          final rutasLocales = <String>[];
+          if (fotos is List) {
+            final dir = await getApplicationDocumentsDirectory();
+            final carpeta = Directory(path_util.join(dir.path, 'fotos'));
+            if (!await carpeta.exists()) await carpeta.create(recursive: true);
+            for (final item in fotos) {
+              final remotePath = item.toString();
+              try {
+                final bytes = await client.storage
+                    .from('evidencias-muestreos')
+                    .download(remotePath);
+                final nombre = path_util.basename(remotePath);
+                final destino = path_util.join(carpeta.path, 'nube_$uuid_$nombre');
+                final archivo = File(destino);
+                if (!await archivo.exists()) {
+                  await archivo.writeAsBytes(bytes, flush: true);
+                }
+                rutasLocales.add(destino);
+              } catch (e) {
+                debugPrint('No se pudo descargar evidencia $remotePath: $e');
+              }
+            }
+          }
+          local['fotos_json'] = jsonEncode(rutasLocales);
+        }
+        if (existentes.isEmpty) {
+          await db.insert(tabla, local);
+        } else {
+          await db.update(tabla, local, where: 'uuid = ?', whereArgs: [uuid]);
+        }
+      }
+    }
+  }
+
+  Future<int> _idLocalPara(
+    dynamic db,
+    Map<String, dynamic> remoto,
+    String email,
+  ) async {
+    final existentes = await db.query(
+      'users', where: 'email = ?', whereArgs: [email], limit: 1,
+    );
+    if (existentes.isNotEmpty) return existentes.first['id'] as int;
+    // Perfil local de solo referencia para que el administrador pueda
+    // consultar registros de trabajadores sin crearles credenciales locales.
+    return await db.insert('users', {
+      'email': email,
+      'display_name': remoto['usuario_nombre'] as String? ?? email,
+      'puesto': remoto['usuario_puesto'] as String? ?? '',
+      'password_hash': 'REMOTE_PROFILE_NO_LOGIN',
+      'salt': 'REMOTE_PROFILE_NO_LOGIN',
+      'role': 'usuario',
+      'active': 1,
+      'created_at': DateTime.now().toIso8601String(),
+      'must_change_password': 0,
+    });
   }
 
   /// Sube un registro a Supabase. Devuelve true solo si el servidor lo
