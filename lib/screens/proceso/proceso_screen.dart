@@ -52,6 +52,12 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
   final _frutos = TextEditingController(text: '100');
   final _cajas = TextEditingController();
   final _taras = TextEditingController();
+  final _cuadrilla = TextEditingController();
+  final _muestreados = TextEditingController();
+  final _pesoGramos = TextEditingController();
+  final _larvas = TextEditingController(text: '0');
+  final _empacableManual = TextEditingController();
+  String _presentacion = '6 oz';
   List<String> _ranchos = [];
   String? _rancho;
   bool _guardando = false;
@@ -107,6 +113,11 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
       _aviso('Los frutos con defecto superan el total de la muestra');
       return;
     }
+    final empacable = double.tryParse(_empacableManual.text.replaceAll(',', '.'));
+    if (empacable == null || empacable < 0 || empacable > 100) {
+      _aviso('Captura el porcentaje empacable entre 0 y 100 en el formato de muestreo');
+      return;
+    }
     final r = _r;
     final pctP = _pctProceso;
 
@@ -122,6 +133,12 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
           cajas: _nCajas > 0 ? _nCajas : null,
           taras: _nTaras > 0 ? _nTaras : null,
           pctProceso: pctP,
+          presentacion: _presentacion,
+          cuadrilla: _cuadrilla.text.trim(),
+          muestreados: _muestreados.text.trim(),
+          peso: double.tryParse(_pesoGramos.text.replaceAll(',', '.')),
+          frutosLarva: int.tryParse(_larvas.text) ?? 0,
+          pctEmpacableManual: empacable,
           frutosMuestra: _totalFrutos,
           conteos: Map.of(_conteos)..removeWhere((_, v) => v == 0),
           pct: _pct,
@@ -144,6 +161,12 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
       cajas: _nCajas > 0 ? _nCajas : null,
       taras: _nTaras > 0 ? _nTaras : null,
       pctProceso: pctP.pct,
+      presentacion: _presentacion,
+      cuadrilla: _cuadrilla.text.trim(),
+      muestreados: _muestreados.text.trim(),
+      peso: double.tryParse(_pesoGramos.text.replaceAll(',', '.')),
+      frutosLarva: int.tryParse(_larvas.text) ?? 0,
+      pctEmpacableManual: empacable,
       defectos: _pct,
       porArea: r.porArea,
       totalDefectos: r.totalDefectos,
@@ -165,6 +188,11 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
     _frutos.dispose();
     _cajas.dispose();
     _taras.dispose();
+    _cuadrilla.dispose();
+    _muestreados.dispose();
+    _pesoGramos.dispose();
+    _larvas.dispose();
+    _empacableManual.dispose();
     super.dispose();
   }
 
@@ -350,6 +378,31 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
                           color: AppColors.danger),
                     ),
                   ),
+                const TituloSeccion('Formato de muestreo'),
+                DropdownButtonFormField<String>(
+                  value: _presentacion,
+                  decoration: const InputDecoration(labelText: 'Presentación'),
+                  items: const ['6 oz', '6z'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+                  onChanged: (v) => setState(() => _presentacion = v ?? '6 oz'),
+                ),
+                const SizedBox(height: 10),
+                TextFormField(controller: _cuadrilla, decoration: const InputDecoration(labelText: 'Cuadrilla embaladora')),
+                const SizedBox(height: 10),
+                TextFormField(controller: _muestreados, decoration: const InputDecoration(labelText: 'Muestreados / responsable')),
+                const SizedBox(height: 10),
+                Row(children: [
+                  Expanded(child: TextFormField(controller: _pesoGramos, keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))], decoration: const InputDecoration(labelText: 'Peso (gramos)'))),
+                  const SizedBox(width: 10),
+                  Expanded(child: TextFormField(controller: _larvas, keyboardType: TextInputType.number, inputFormatters: [FilteringTextInputFormatter.digitsOnly], decoration: const InputDecoration(labelText: 'Frutos con larvas'))),
+                ]),
+                const SizedBox(height: 10),
+                Row(children: [
+                  Expanded(child: TextFormField(controller: _cajas, keyboardType: TextInputType.number, inputFormatters: [FilteringTextInputFormatter.digitsOnly], decoration: const InputDecoration(labelText: 'Cajas'), onChanged: (_) => setState(() {}))),
+                  const SizedBox(width: 10),
+                  Expanded(child: TextFormField(controller: _frutos, keyboardType: TextInputType.number, inputFormatters: [FilteringTextInputFormatter.digitsOnly], decoration: const InputDecoration(labelText: 'Frutos inspeccionados'), onChanged: (_) => setState(() {}))),
+                ]),
+                const SizedBox(height: 10),
+                TextFormField(controller: _empacableManual, keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))], decoration: const InputDecoration(labelText: 'Porcentaje empacable (%)', helperText: 'Captura manual obligatoria, de 0 a 100')),
                 // v1.4: defectos agrupados por area de enfoque, como la
                 // columna izquierda de la hoja de la clienta.
                 for (final area in kAreasActivas) ...[
