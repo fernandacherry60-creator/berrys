@@ -87,6 +87,7 @@ class SyncService extends ChangeNotifier {
     notifyListeners();
     try {
       final d = await AppDatabase.instance.db;
+      final administradorRemoto = await _esAdminRemoto();
       for (final tabla in ['muestreos_anden', 'muestreos_proceso']) {
         final rows = await d.query(tabla,
             where: 'sync_status = ?', whereArgs: ['pendiente'], limit: 100);
@@ -94,7 +95,10 @@ class SyncService extends ChangeNotifier {
           // Nunca enviar muestras de otra cuenta que usó este dispositivo.
           final capturista = await _identidad(row['user_id'] as int?);
           final actual = Supabase.instance.client.auth.currentUser?.email?.toLowerCase();
-          if (actual == null || capturista['email']?.toLowerCase() != actual) continue;
+          if (actual == null ||
+              (capturista['email']?.toLowerCase() != actual && !administradorRemoto)) {
+            continue;
+          }
           final ok = await _subirRegistro(tabla, row);
           if (ok) {
             await d.update(tabla, {'sync_status': 'sincronizado'},
@@ -114,6 +118,16 @@ class SyncService extends ChangeNotifier {
     }
   }
 
+
+
+  Future<bool> _esAdminRemoto() async {
+    try {
+      final value = await Supabase.instance.client.rpc('cb_is_admin');
+      return value == true;
+    } catch (_) {
+      return false;
+    }
+  }
 
   Future<void> _descargarRegistros(dynamic db) async {
     final client = Supabase.instance.client;
@@ -240,7 +254,17 @@ class SyncService extends ChangeNotifier {
 
     final userId = p.remove('user_id') as int?;
     final u = await _identidad(userId);
-    p['owner_id'] = Supabase.instance.client.auth.currentUser!.id;
+    final perfil = await Supabase.instance.client
+        .from('cb_profiles')
+        .select('user_id')
+        .eq('email', u['email']!)
+        .eq('active', true)
+        .maybeSingle();
+    if (perfil == null) {
+      throw StateError('El usuario ${u['email']} no tiene perfil remoto activo');
+    }
+    final ownerId = perfil['user_id'] as String;
+    p['owner_id'] = ownerId;
     p['usuario_email'] = u['email'];
     p['usuario_nombre'] = u['nombre'];
     p['usuario_puesto'] = u['puesto'];
@@ -250,7 +274,6 @@ class SyncService extends ChangeNotifier {
       final decoded = jsonDecode(fotosRaw);
       if (decoded is List) {
         final remotePaths = <String>[];
-        final uid = Supabase.instance.client.auth.currentUser!.id;
         final uuid = p['uuid'] as String;
         for (final item in decoded) {
           final localPath = item.toString();
@@ -258,7 +281,7 @@ class SyncService extends ChangeNotifier {
           if (!await file.exists()) {
             throw StateError('No se encuentra la evidencia local: $localPath');
           }
-          final remotePath = '$uid/$uuid/${path_util.basename(localPath)}';
+          final remotePath = '$ownerId/$uuid/${path_util.basename(localPath)}';
           await Supabase.instance.client.storage
               .from('evidencias-muestreos')
               .upload(remotePath, file,
