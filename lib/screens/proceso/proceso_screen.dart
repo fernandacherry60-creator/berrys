@@ -241,6 +241,32 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
                     ),
                   ],
                 ),
+                const TituloSeccion('Formato de muestreo'),
+                DropdownButtonFormField<String>(
+                  value: _presentacion,
+                  decoration: const InputDecoration(labelText: 'Presentación'),
+                  items: const ['6 oz', '6z'].map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+                  onChanged: (v) => setState(() => _presentacion = v ?? '6 oz'),
+                ),
+                const SizedBox(height: 10),
+                TextFormField(controller: _cuadrilla, decoration: const InputDecoration(labelText: 'Cuadrilla embaladora')),
+                const SizedBox(height: 10),
+                Row(children: [
+                  Expanded(child: TextFormField(controller: _pesoGramos, keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))], decoration: const InputDecoration(labelText: 'Peso (gramos)'))),
+                  const SizedBox(width: 10),
+                  Expanded(child: TextFormField(controller: _larvas, keyboardType: TextInputType.number, inputFormatters: [FilteringTextInputFormatter.digitsOnly], decoration: const InputDecoration(labelText: 'Frutos con larvas'))),
+                ]),
+                const SizedBox(height: 10),
+                Row(children: [
+                  Expanded(child: TextFormField(controller: _cajas, keyboardType: TextInputType.number, inputFormatters: [FilteringTextInputFormatter.digitsOnly], decoration: const InputDecoration(labelText: 'Cajas'), onChanged: (_) => setState(() {}))),
+                  const SizedBox(width: 10),
+                  Expanded(child: TextFormField(controller: _frutos, keyboardType: TextInputType.number, inputFormatters: [FilteringTextInputFormatter.digitsOnly], decoration: const InputDecoration(labelText: 'Frutos inspeccionados'), onChanged: (_) => setState(() {}))),
+                ]),
+                const SizedBox(height: 10),
+                TextFormField(controller: _taras, keyboardType: TextInputType.number, inputFormatters: [FilteringTextInputFormatter.digitsOnly], decoration: const InputDecoration(labelText: 'Taras'), onChanged: (_) => setState(() {})),
+                const SizedBox(height: 10),
+                TextFormField(controller: _empacableManual, keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))], decoration: const InputDecoration(labelText: 'Porcentaje empacable (%)', helperText: 'Captura manual obligatoria, de 0 a 100')),
+                const SizedBox(height: 14),
                 // v1.4: defectos agrupados por area de enfoque, como la
                 // columna izquierda de la hoja de la clienta.
                 for (final area in kAreasActivas) ...[
