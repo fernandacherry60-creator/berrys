@@ -6,7 +6,6 @@ import 'core/supabase_config.dart';
 import 'core/theme.dart';
 import 'screens/cambiar_password_screen.dart';
 import 'screens/start_screen.dart';
-import 'screens/login_screen.dart';
 import 'services/auth_service.dart';
 import 'services/sync_service.dart';
 
@@ -33,7 +32,7 @@ class CalidadBerriesApp extends StatelessWidget {
         ChangeNotifierProvider.value(value: sync),
       ],
       child: MaterialApp(
-        title: 'Calidad Berries',
+        title: 'QUALYX',
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
         home: Consumer<AuthService>(
