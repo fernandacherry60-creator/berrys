@@ -9,6 +9,7 @@ import '../data/repositories.dart';
 import '../services/auth_service.dart';
 import '../services/export_service.dart';
 import '../widgets/common.dart';
+import 'anden/anden_defects_screen.dart';
 
 /// Historial de muestreos.
 /// Un inspector ve unicamente sus registros; un admin ve los de todos.
@@ -139,7 +140,25 @@ class _HistorialScreenState extends State<HistorialScreen>
                                       ],
                                     ),
                                   ),
-                                  const SizedBox(width: 10),
+                                  IconButton(
+                                    tooltip: 'Editar muestreo',
+                                    icon: const Icon(Icons.edit_outlined),
+                                    onPressed: () async {
+                                      await Navigator.push(context, MaterialPageRoute(
+                                        builder: (_) => AndenDefectsScreen(
+                                          cultivo: m.cultivo,
+                                          rancho: m.rancho,
+                                          sector: m.sector,
+                                          variedad: m.variedad,
+                                          presentacion: m.presentacion,
+                                          cuadrilla: m.cuadrilla,
+                                          registro: m,
+                                        ),
+                                      ));
+                                      if (context.mounted) _cargar();
+                                    },
+                                  ),
+                                  const SizedBox(width: 4),
                                   Column(
                                     mainAxisSize: MainAxisSize.min,
                                     crossAxisAlignment:
