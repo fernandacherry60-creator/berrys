@@ -76,8 +76,8 @@ class _AndenDefectsScreenState extends State<AndenDefectsScreen> {
     // El evaluador se precarga con quien esta logueado, pero es editable
     // por si otra persona realiza la evaluacion.
     final auth = context.read<AuthService>();
-    _evaluador.text = registro?.evaluador ?? auth.usuario?.displayName ?? '';
-    final m = registro;
+    _evaluador.text = widget.registro?.evaluador ?? auth.usuario?.displayName ?? '';
+    final m = widget.registro;
     if (m != null) {
       _cajas.text = '${m.cajasRecibidas}';
       _canastos.text = '${m.canastos}';
