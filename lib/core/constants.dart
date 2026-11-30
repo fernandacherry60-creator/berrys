@@ -254,11 +254,13 @@ const List<DefectoProceso> kDefectosProceso = [
   DefectoProceso('Colapsada', 'Colapsada / blanda', 'Cosecha'),
   DefectoProceso('Sobre maduro', 'Sobre maduro', 'Cosecha'),
   DefectoProceso('Verde', 'Verde', 'Cosecha'),
+  DefectoProceso('Fruta buena', 'Fruta buena', 'Cosecha'),
   DefectoProceso('Quebrada', 'Quebrada', 'Cosecha'),
   DefectoProceso('Insectos / larva', 'Insecto / larva', 'Cosecha'),
   // ---- Agronomia ----
   DefectoProceso('Fumagina', 'Fumagina', 'Agronomia'),
   DefectoProceso('Roya', 'Roya', 'Agronomia'),
+  DefectoProceso('Botritis', 'Botritis', 'Agronomia'),
   DefectoProceso('Cenicilla', 'Cenicilla', 'Agronomia'),
   DefectoProceso('Avejigada', 'Avejigada', 'Agronomia'),
   DefectoProceso('Mal formada', 'Malformada', 'Agronomia'),
@@ -275,9 +277,11 @@ const List<DefectoProceso> kDefectosProceso = [
   DefectoProceso('Quemadura de sol', 'Quemadura de sol', 'Actividades'),
   DefectoProceso('Dano por viento', 'Daño de viento', 'Actividades'),
   DefectoProceso('Dano mecanico', 'Daño mecánico', 'Actividades'),
+  DefectoProceso('Deshidratada', 'Deshidratada', 'Actividades'),
   // ---- Inocuidad ----
   DefectoProceso('Suciedad', 'Suciedad', 'Inocuidad'),
   DefectoProceso('Materia extrana', 'Materia extraña', 'Inocuidad'),
+  DefectoProceso('Excreta de pajaro', 'Excreta de pájaro', 'Inocuidad'),
 ];
 
 /// Etiqueta visible de un defecto de proceso a partir de su llave
