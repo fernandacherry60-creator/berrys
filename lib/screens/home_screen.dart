@@ -21,7 +21,7 @@ class HomeScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Calidad Berries'),
+        title: const Text('QUALYX'),
         actions: [
           IconButton(
             tooltip: 'Resumen',
@@ -81,9 +81,34 @@ class HomeScreen extends StatelessWidget {
               children: [
                 Text('Hola, $nombre',
                     style: Theme.of(context).textTheme.titleLarge),
-                Text('Aseguramiento de calidad - elige un módulo',
+                Text('CONTROL DE CALIDAD · BERRIES',
                     style: Theme.of(context).textTheme.bodySmall),
                 const SizedBox(height: 20),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('Selecciona el cultivo', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+                        const SizedBox(height: 12),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            ChoiceChip(label: const Text('Frambuesa'), selected: true, onSelected: (_) {}),
+                            const ChoiceChip(label: Text('Zarzamora'), selected: false, onSelected: null),
+                            const ChoiceChip(label: Text('Fresa'), selected: false, onSelected: null),
+                            const ChoiceChip(label: Text('Arándano'), selected: false, onSelected: null),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        const Text('Actualmente disponible: Frambuesa', style: TextStyle(fontSize: 12, color: AppColors.inkSoft)),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
                 _ModuloCard(
                   icono: Icons.local_shipping_outlined,
                   titulo: 'Andenes',
