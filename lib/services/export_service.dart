@@ -160,7 +160,6 @@ class ExportService {
           'Variedad',
           'Presentación',
           'Cuadrilla',
-          'Licencia',
           'Evaluador',
           'Embaladora',
           'Cajas',
@@ -191,7 +190,6 @@ class ExportService {
         m.variedad,
         m.presentacion,
         m.cuadrilla,
-        m.licencia,
         m.evaluador,
         m.embaladora,
         m.cajasRecibidas,
@@ -212,7 +210,7 @@ class ExportService {
       ]);
     }
     h.setColumnWidth(0, 17);
-    for (var c = 1; c < 25; c++) {
+    for (var c = 1; c < 24; c++) {
       h.setColumnWidth(c, 13);
     }
   }
