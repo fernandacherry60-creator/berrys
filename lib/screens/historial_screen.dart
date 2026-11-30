@@ -128,7 +128,7 @@ class _HistorialScreenState extends State<HistorialScreen>
                                                 fontWeight: FontWeight.w700)),
                                         const SizedBox(height: 2),
                                         Text(
-                                          '${m.cultivo} - ${m.variedad} - Lic. ${m.licencia}\n'
+                                          '${m.cultivo} - ${m.variedad}\n'
                                           '${m.capturadoPor ?? ''}${(m.puestoCaptura ?? '').isNotEmpty ? ' (${m.puestoCaptura})' : ''}\n'
                                           '${fmt.format(m.fecha)}'
                                           '${m.syncStatus == 'pendiente' ? ' - pendiente de enviar' : ''}',
