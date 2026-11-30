@@ -49,7 +49,7 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
   final _repo = MuestreoRepo();
   final _catalogo = CatalogoRepo();
   final Map<String, int> _conteos = {};
-  final _frutos = TextEditingController(text: '100');
+  final _frutos = TextEditingController();
   final _cajas = TextEditingController();
   final _taras = TextEditingController();
   final _cuadrilla = TextEditingController();
@@ -234,14 +234,6 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
           )),
         ]),
         const SizedBox(height: 12),
-        TextFormField(
-          controller: _frutos,
-          keyboardType: TextInputType.number,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          decoration: const InputDecoration(labelText: 'Frutos inspeccionados'),
-          onChanged: (_) => setState(() {}),
-        ),
-        const SizedBox(height: 8),
         for (final area in kAreasActivas) ...[
           TituloSeccion('Defectos - ${kEtiquetaArea[area] ?? area}'),
           for (final d in kDefectosProceso)
@@ -321,6 +313,14 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
           )),
         ]),
         const SizedBox(height: 12),
+        TextFormField(
+          controller: _frutos,
+          keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          decoration: const InputDecoration(labelText: 'Frutos inspeccionados'),
+          onChanged: (_) => setState(() {}),
+        ),
+        const SizedBox(height: 12),
         Row(children: [
           Expanded(child: TextFormField(
             controller: _cajas,
@@ -386,8 +386,8 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
                     _aviso('Selecciona el rancho');
                     return;
                   }
-                  if (_totalFrutos <= 0 || _totalConteos > _totalFrutos) {
-                    _aviso('Revisa el total de frutos inspeccionados y los defectos capturados');
+                  if (_totalFrutos > 0 && _totalConteos > _totalFrutos) {
+                    _aviso('Los defectos capturados superan los frutos inspeccionados');
                     return;
                   }
                   setState(() => _paso = 1);
