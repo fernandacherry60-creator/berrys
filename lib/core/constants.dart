@@ -78,6 +78,7 @@ const List<DefectoAnden> kDefectosAnden = [
   DefectoAnden('Quebrada', 'Quebrada', 'apariencia',
       tolerancia: 0.10, puntosMax: 15),
   DefectoAnden('Picada de pajaro', 'Picada de pájaro', 'apariencia'),
+  DefectoAnden('Excreta de pajaro', 'Excreta de pájaro', 'apariencia'),
   DefectoAnden('Suciedad', 'Suciedad', 'apariencia'),
   DefectoAnden('Quemadura de sol', 'Quemadura de sol', 'apariencia'),
   DefectoAnden('Dano de viento', 'Daño de viento', 'apariencia'),
