@@ -5,6 +5,7 @@ import '../core/theme.dart';
 import '../services/auth_service.dart';
 import '../widgets/qualyx_brand.dart';
 import 'login_screen.dart';
+import 'home_screen.dart';
 
 class AppEntryScreen extends StatefulWidget {
   const AppEntryScreen({super.key});
@@ -34,7 +35,7 @@ class _AppEntryScreenState extends State<AppEntryScreen> {
     return Consumer<AuthService>(
       builder: (_, auth, __) {
         if (auth.autenticado) {
-          return const _HomeDestination();
+          return const HomeScreen();
         }
         return const CropSelectionScreen();
       },
