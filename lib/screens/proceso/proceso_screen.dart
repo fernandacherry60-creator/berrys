@@ -122,6 +122,7 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
 
     // v1.4: pantalla resumen (solo defectos encontrados) antes de
     // guardar, como la tabla derecha de la hoja de la clienta.
+    setState(() => _paso = 2);
     final confirmado = await Navigator.push<bool>(
       context,
       MaterialPageRoute(
@@ -139,7 +140,11 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
         ),
       ),
     );
-    if (confirmado != true || !mounted) return;
+    if (!mounted) return;
+    if (confirmado != true) {
+      setState(() => _paso = 1);
+      return;
+    }
 
     setState(() => _guardando = true);
     final auth = context.read<AuthService>();
@@ -168,11 +173,13 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
     ));
     await sync.refrescarPendientes();
     if (sync.conectado) await sync.sincronizar();
+    await sync.refrescarPendientes();
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(sync.conectado
-            ? 'Muestreo guardado y enviado'
-            : 'Muestreo guardado en el equipo (sin conexión)')));
+    final mensajeSync = sync.pendientes == 0
+        ? 'Muestreo guardado y sincronizado'
+        : 'Muestreo guardado localmente; ${sync.pendientes} pendiente(s) de sincronizar';
+    ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(mensajeSync)));
     Navigator.pop(context);
   }
 
