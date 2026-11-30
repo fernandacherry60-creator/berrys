@@ -162,7 +162,7 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
       pctProceso: pctP.pct,
       presentacion: _presentacion,
       cuadrilla: _cuadrilla.text.trim(),
-      muestreados: _muestreados.text.trim(),
+      muestreados: '',
       peso: double.tryParse(_pesoGramos.text.replaceAll(',', '.')),
       frutosLarva: int.tryParse(_larvas.text) ?? 0,
       pctEmpacableManual: empacable,
