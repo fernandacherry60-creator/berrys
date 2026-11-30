@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../data/database.dart';
 import '../data/models.dart';
@@ -87,6 +88,19 @@ class AuthService extends ChangeNotifier {
     requiereCambioPassword = marcado ||
         (_usuario!.esAdmin &&
             _hash(_passwordInicialAdmin, row['salt'] as String) == hash);
+    // La autenticación local sigue siendo la fuente de acceso offline.
+    // Si existe una cuenta Supabase con las mismas credenciales, abrir
+    // también la sesión remota para habilitar la sincronización protegida
+    // por RLS. Un fallo de red o una cuenta aún no provisionada NO bloquea
+    // el acceso local ni la captura.
+    try {
+      await Supabase.instance.client.auth.signInWithPassword(
+        email: email.trim().toLowerCase(),
+        password: password,
+      );
+    } catch (_) {
+      // La app debe seguir funcionando sin conexión.
+    }
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt(_kSessionKey, _usuario!.id);
     notifyListeners();
@@ -155,6 +169,11 @@ class AuthService extends ChangeNotifier {
   }
 
   Future<void> logout() async {
+    try {
+      await Supabase.instance.client.auth.signOut();
+    } catch (_) {
+      // Cerrar la sesión local no depende de la conexión.
+    }
     _usuario = null;
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_kSessionKey);
