@@ -1,9 +1,6 @@
-/// Credenciales del backend Supabase (proyecto: calidad-berries).
-///
-/// La llave publishable es publica por diseno: viaja dentro del APK y las
-/// politicas RLS del servidor solo le permiten INSERTAR registros. No puede
-/// leer, modificar ni borrar nada. La llave secreta (sb_secret_...) JAMAS
-/// debe incluirse en la app.
-const String kSupabaseUrl = 'https://rtcncogedsyvnqsdfbeo.supabase.co';
+/// Proyecto Supabase compartido por Flutter Android y Calidad-berries (Expo).
+/// La llave publishable es pública por diseño; nunca incluir una service_role
+/// o secret key en el cliente. El acceso a datos depende de Auth y RLS.
+const String kSupabaseUrl = 'https://ujueurfpzafshvzqvjvx.supabase.co';
 const String kSupabaseKey =
-    'sb_publishable_h1F0E17QuZ_R7Q6sfWcG3g_NPMuXL2O';
+    'sb_publishable_N-1gQQAhx_3TORDoAXkPLw_rGhNZxYZ';
