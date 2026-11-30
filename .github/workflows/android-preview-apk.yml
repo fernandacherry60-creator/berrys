@@ -31,12 +31,12 @@ jobs:
       - name: Ejecutar pruebas
         run: flutter test
 
-      - name: Compilar APK Android de prueba
+      - name: Compilar APK independiente QUALYX
         run: flutter build apk --debug
 
       - name: Publicar APK
         uses: actions/upload-artifact@v4
         with:
-          name: qualyx-android-debug-apk
+          name: qualyx-android-independent-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
