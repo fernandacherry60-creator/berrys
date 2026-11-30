@@ -200,6 +200,12 @@ class MuestreoProceso {
   final int? cajas;
   final int? taras;
   final double? pctProceso; // 0..100
+  final String presentacion;
+  final String cuadrilla;
+  final String muestreados;
+  final double? peso;
+  final int frutosLarva;
+  final double? pctEmpacableManual; // captura manual requerida, 0..100
   final Map<String, double> defectos; // nombre -> %
   final Map<String, double> porArea;
   final double totalDefectos;
@@ -217,6 +223,12 @@ class MuestreoProceso {
     this.cajas,
     this.taras,
     this.pctProceso,
+    this.presentacion = '6 oz',
+    this.cuadrilla = '',
+    this.muestreados = '',
+    this.peso,
+    this.frutosLarva = 0,
+    this.pctEmpacableManual,
     required this.defectos,
     required this.porArea,
     required this.totalDefectos,
@@ -234,6 +246,12 @@ class MuestreoProceso {
         'cajas': cajas,
         'taras': taras,
         'pct_proceso': pctProceso,
+        'presentacion': presentacion,
+        'cuadrilla': cuadrilla,
+        'muestreados': muestreados,
+        'peso': peso,
+        'frutos_larva': frutosLarva,
+        'pct_empacable_manual': pctEmpacableManual,
         'defectos_json': jsonEncode(defectos),
         'area_agronomia': porArea['Agronomia'] ?? 0,
         'area_poscosecha': porArea['Poscosecha'] ?? 0,
@@ -256,6 +274,12 @@ class MuestreoProceso {
         cajas: m['cajas'] as int?,
         taras: m['taras'] as int?,
         pctProceso: (m['pct_proceso'] as num?)?.toDouble(),
+        presentacion: (m['presentacion'] as String?) ?? '6 oz',
+        cuadrilla: (m['cuadrilla'] as String?) ?? '',
+        muestreados: (m['muestreados'] as String?) ?? '',
+        peso: (m['peso'] as num?)?.toDouble(),
+        frutosLarva: (m['frutos_larva'] as int?) ?? 0,
+        pctEmpacableManual: (m['pct_empacable_manual'] as num?)?.toDouble(),
         defectos: (jsonDecode(m['defectos_json'] as String) as Map)
             .map((k, v) => MapEntry(k as String, (v as num).toDouble())),
         porArea: {
