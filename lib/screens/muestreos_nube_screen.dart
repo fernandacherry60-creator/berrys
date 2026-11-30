@@ -21,7 +21,6 @@ class _MuestreosNubeScreenState extends State<MuestreosNubeScreen> {
       final tables = <String, String>{
         'muestreos_anden': 'Andén',
         'muestreos_proceso': 'Proceso',
-        'semaforo': 'Semáforo',
       };
       final all = <Map<String,dynamic>>[];
       for (final e in tables.entries) {
