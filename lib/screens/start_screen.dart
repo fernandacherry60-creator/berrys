@@ -43,23 +43,6 @@ class _AppEntryScreenState extends State<AppEntryScreen> {
   }
 }
 
-class _HomeDestination extends StatelessWidget {
-  const _HomeDestination();
-
-  @override
-  Widget build(BuildContext context) {
-    // La navegación principal se resuelve desde el widget raíz.
-    return const _AuthenticatedHomePlaceholder();
-  }
-}
-
-class _AuthenticatedHomePlaceholder extends StatelessWidget {
-  const _AuthenticatedHomePlaceholder();
-
-  @override
-  Widget build(BuildContext context) => const SizedBox.shrink();
-}
-
 class CropSelectionScreen extends StatelessWidget {
   const CropSelectionScreen({super.key});
 
