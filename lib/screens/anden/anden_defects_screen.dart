@@ -29,8 +29,7 @@ import 'anden_resumen_screen.dart';
 ///   embalo) y aparece en el resumen y en la confirmacion final.
 /// - Seccion "Muestreo general" (antes "Inocuidad y mediciones") con
 ///   los campos en dos filas para que las etiquetas salgan completas.
-/// - Evaluador (precargado con el usuario, editable) y Licencia al
-///   final de la pantalla.
+/// - Evaluador precargado con el usuario y editable.
 /// - Dialogo de confirmacion con toda la informacion, sin recortes.
 class AndenDefectsScreen extends StatefulWidget {
   final String cultivo;
@@ -67,7 +66,6 @@ class _AndenDefectsScreenState extends State<AndenDefectsScreen> {
   final _peso = TextEditingController();
   final _larva = TextEditingController(text: '0');
   final _evaluador = TextEditingController();
-  final _licencia = TextEditingController();
   bool _guardando = false;
 
   @override
@@ -139,7 +137,6 @@ class _AndenDefectsScreenState extends State<AndenDefectsScreen> {
     _peso.dispose();
     _larva.dispose();
     _evaluador.dispose();
-    _licencia.dispose();
     super.dispose();
   }
 
@@ -206,11 +203,6 @@ class _AndenDefectsScreenState extends State<AndenDefectsScreen> {
       _aviso('Escribe el nombre del evaluador');
       return;
     }
-    if (_licencia.text.trim().isEmpty) {
-      _aviso('Escribe la licencia del transportista (al final de la pantalla)');
-      return;
-    }
-
     final r = _resultado;
 
     // v1.4: pantalla resumen tipo tabla (pedido de la clienta: "antes
@@ -250,7 +242,6 @@ class _AndenDefectsScreenState extends State<AndenDefectsScreen> {
               _LineaDialogo('Variedad',
                   '${widget.variedad} - ${widget.presentacion}'),
               _LineaDialogo('Cuadrilla', widget.cuadrilla),
-              _LineaDialogo('Licencia', _licencia.text.trim()),
               _LineaDialogo('Evaluador', _evaluador.text.trim()),
               if (_embaladora.text.trim().isNotEmpty)
                 _LineaDialogo('Embaladora', _embaladora.text.trim()),
@@ -310,7 +301,7 @@ class _AndenDefectsScreenState extends State<AndenDefectsScreen> {
       cajasRecibidas: int.tryParse(_cajas.text) ?? 0,
       canastos: int.tryParse(_canastos.text) ?? 0,
       frutaMuestra: _totalFrutos,
-      licencia: _licencia.text.trim(),
+      licencia: '',
       gradosBrix: double.tryParse(_brix.text),
       peso: double.tryParse(_peso.text),
       frutosLarva: _frutosLarva,
@@ -545,14 +536,6 @@ class _AndenDefectsScreenState extends State<AndenDefectsScreen> {
                           'Se precarga con tu usuario; puedes corregirlo'),
                 ),
                 const SizedBox(height: 14),
-                TextFormField(
-                  controller: _licencia,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  decoration: const InputDecoration(
-                      labelText: 'Licencia',
-                      helperText: 'Número de licencia del transportista'),
-                ),
                 const SizedBox(height: 100),
               ],
             ),
