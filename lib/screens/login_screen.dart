@@ -41,6 +41,11 @@ class _LoginScreenState extends State<LoginScreen> {
       _cargando = false;
       _error = error;
     });
+    if (error == null && mounted) {
+      // Login se abre desde la selección de cultivo; al autenticar,
+      // regresar a la ruta raíz para mostrar Home o cambio obligatorio.
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    }
     // Si requiere cambio de contrasena, el enrutador de main.dart
     // mostrara la pantalla dedicada.
   }
