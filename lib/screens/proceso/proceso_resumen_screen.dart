@@ -28,12 +28,6 @@ class ProcesoResumenScreen extends StatelessWidget {
   final int? cajas;
   final int? taras;
   final ResultadoPctProceso pctProceso;
-  final String presentacion;
-  final String cuadrilla;
-  final String muestreados;
-  final double? peso;
-  final int frutosLarva;
-  final double pctEmpacableManual;
   final int frutosMuestra;
   final Map<String, int> conteos; // nombre -> frutos contados
   final Map<String, double> pct; // nombre -> % (0..100)
@@ -47,12 +41,6 @@ class ProcesoResumenScreen extends StatelessWidget {
     required this.cajas,
     required this.taras,
     required this.pctProceso,
-    required this.presentacion,
-    required this.cuadrilla,
-    required this.muestreados,
-    required this.peso,
-    required this.frutosLarva,
-    required this.pctEmpacableManual,
     required this.frutosMuestra,
     required this.conteos,
     required this.pct,
@@ -101,13 +89,6 @@ class ProcesoResumenScreen extends StatelessWidget {
                 _FilaDato('Rancho', rancho.isEmpty ? '-' : rancho),
                 _FilaDato('Cajas', cajas == null ? '-' : '$cajas'),
                 _FilaDato('Taras', taras == null ? '-' : '$taras'),
-                _FilaDato('Presentación', presentacion),
-                _FilaDato('Cuadrilla embaladora', cuadrilla.isEmpty ? '-' : cuadrilla),
-                _FilaDato('Muestreados', muestreados.isEmpty ? '-' : muestreados),
-                _FilaDato('Peso (g)', peso == null ? '-' : peso!.toStringAsFixed(1)),
-                _FilaDato('Frutos con larvas', '$frutosLarva'),
-                _FilaDato('Frutos inspeccionados', '$frutosMuestra'),
-                _FilaDato('Empacable capturado', '${pctEmpacableManual.toStringAsFixed(1)}%'),
                 Container(
                   color: pctP == null
                       ? AppColors.surface
