@@ -7,7 +7,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 class RemoteConfigService extends ChangeNotifier {
   Map<String, dynamic> features = const {
     'enable_sampling': true,
-    'enable_semaforo': true,
     'enable_cloud_sync': true,
   };
   Map<String, dynamic> release = const {
