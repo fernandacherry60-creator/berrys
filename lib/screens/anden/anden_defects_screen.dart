@@ -341,12 +341,24 @@ class _AndenDefectsScreenState extends State<AndenDefectsScreen> {
     }
     await sync.refrescarPendientes();
     if (sync.conectado) await sync.sincronizar();
+    await sync.refrescarPendientes();
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(sync.conectado
-            ? (original == null ? 'Muestreo guardado y enviado' : 'Cambios guardados y enviados')
-            : (original == null ? 'Muestreo guardado en el equipo (sin conexión)' : 'Cambios guardados en el equipo (sin conexión)'))));
-    Navigator.popUntil(context, (route) => route.isFirst);
+    final mensajeSync = sync.pendientes == 0
+        ? (original == null
+            ? 'Muestreo guardado y sincronizado'
+            : 'Cambios guardados y sincronizados')
+        : (original == null
+            ? 'Muestreo guardado localmente; ${sync.pendientes} pendiente(s) de sincronizar'
+            : 'Cambios guardados localmente; ${sync.pendientes} pendiente(s) de sincronizar');
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(mensajeSync)));
+    // Al editar desde Historial se vuelve a esa lista; en una captura nueva
+    // se conserva el regreso al inicio que usa el flujo original.
+    if (original != null) {
+      Navigator.pop(context, true);
+    } else {
+      Navigator.popUntil(context, (route) => route.isFirst);
+    }
   }
 
   @override
