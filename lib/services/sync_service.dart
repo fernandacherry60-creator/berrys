@@ -85,7 +85,7 @@ class SyncService extends ChangeNotifier {
     notifyListeners();
     try {
       final d = await AppDatabase.instance.db;
-      for (final tabla in ['muestreos_anden', 'muestreos_proceso', 'semaforo']) {
+      for (final tabla in ['muestreos_anden', 'muestreos_proceso']) {
         final rows = await d.query(tabla,
             where: 'sync_status = ?', whereArgs: ['pendiente'], limit: 100);
         for (final row in rows) {
@@ -157,6 +157,7 @@ class SyncService extends ChangeNotifier {
 
     final userId = p.remove('user_id') as int?;
     final u = await _identidad(userId);
+    p['owner_id'] = Supabase.instance.client.auth.currentUser!.id;
     p['usuario_email'] = u['email'];
     p['usuario_nombre'] = u['nombre'];
     p['usuario_puesto'] = u['puesto'];
