@@ -1,0 +1,42 @@
+name: Validar y generar APK Android QUALYX
+
+on:
+  push:
+    branches:
+      - feature/flutter-supabase-compartido
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Instalar dependencias
+        run: flutter pub get
+
+      - name: Analizar Dart
+        run: flutter analyze
+
+      - name: Ejecutar pruebas
+        run: flutter test
+
+      - name: Compilar APK Android de prueba
+        run: flutter build apk --debug
+
+      - name: Publicar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: qualyx-android-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
