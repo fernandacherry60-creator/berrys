@@ -17,10 +17,9 @@ import '../data/database.dart';
 /// app con red), sube los registros pendientes y los marca 'sincronizado'.
 ///
 /// Idempotencia: el uuid generado en el celular es la llave primaria en
-/// Supabase. Se usa INSERT simple (la llave publishable solo tiene permiso
-/// de INSERT, sin SELECT, asi que upsert no es viable) y si el servidor
-/// responde 23505 (uuid duplicado) significa que un intento anterior si
-/// llego: se marca sincronizado. Un reintento nunca duplica registros.
+/// Supabase. Se usa upsert sobre ese uuid para que las ediciones de registros
+/// existentes se reflejen en la nube sin duplicarlos. RLS limita cada cambio
+/// al propietario o al administrador autorizado.
 ///
 /// v1.3/v1.4: el payload incluye las columnas nuevas (evaluador,
 /// muestreados, rancho, cajas, taras, pct_proceso,
@@ -218,22 +217,9 @@ class SyncService extends ChangeNotifier {
       final client = Supabase.instance.client;
       if (client.auth.currentUser == null) return false;
       final payload = await _payloadPara(row);
-      await client.from(tabla).insert(payload);
+      await client.from(tabla).upsert(payload, onConflict: 'uuid');
       return true;
     } on PostgrestException catch (e) {
-      // Un UUID duplicado puede pertenecer a otra cuenta: no confirmar
-      // sincronización sin una comprobación de propiedad.
-      if (e.code == '23505') {
-        final actual = Supabase.instance.client.auth.currentUser;
-        if (actual == null) return false;
-        try {
-          final existente = await Supabase.instance.client.from(tabla)
-              .select('uuid').eq('uuid', row['uuid'] as String).maybeSingle();
-          return existente != null;
-        } catch (_) {
-          return false;
-        }
-      }
       debugPrint('Sync fallo en $tabla: $e');
       return false;
     } catch (e) {
