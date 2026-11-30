@@ -38,6 +38,7 @@ class AndenDefectsScreen extends StatefulWidget {
   final String variedad;
   final String presentacion;
   final String cuadrilla;
+  final MuestreoAnden? registro;
 
   const AndenDefectsScreen({
     super.key,
@@ -47,6 +48,7 @@ class AndenDefectsScreen extends StatefulWidget {
     required this.variedad,
     required this.presentacion,
     required this.cuadrilla,
+    this.registro,
   });
 
   @override
@@ -74,7 +76,19 @@ class _AndenDefectsScreenState extends State<AndenDefectsScreen> {
     // El evaluador se precarga con quien esta logueado, pero es editable
     // por si otra persona realiza la evaluacion.
     final auth = context.read<AuthService>();
-    _evaluador.text = auth.usuario?.displayName ?? '';
+    _evaluador.text = registro?.evaluador ?? auth.usuario?.displayName ?? '';
+    final m = registro;
+    if (m != null) {
+      _cajas.text = '${m.cajasRecibidas}';
+      _canastos.text = '${m.canastos}';
+      _frutaMuestra.text = '${m.frutaMuestra}';
+      _embaladora.text = m.embaladora;
+      _brix.text = m.gradosBrix?.toString() ?? '';
+      _peso.text = m.peso?.toString() ?? '';
+      _larva.text = '${m.frutosLarva}';
+      _conteos.addAll(m.defectos);
+      _fotos.addAll(m.fotos);
+    }
   }
 
   int get _totalFrutos => int.tryParse(_frutaMuestra.text) ?? 0;
@@ -289,9 +303,11 @@ class _AndenDefectsScreenState extends State<AndenDefectsScreen> {
     final auth = context.read<AuthService>();
     final sync = context.read<SyncService>();
     final ahora = DateTime.now();
-    await _repo.guardarAnden(MuestreoAnden(
-      uuid: '${auth.usuario!.id}-${ahora.microsecondsSinceEpoch}',
-      userId: auth.usuario!.id,
+    final original = widget.registro;
+    final muestreo = MuestreoAnden(
+      id: original?.id,
+      uuid: original?.uuid ?? '${auth.usuario!.id}-${ahora.microsecondsSinceEpoch}',
+      userId: original?.userId ?? auth.usuario!.id,
       cultivo: widget.cultivo,
       rancho: widget.rancho,
       sector: widget.sector,
@@ -316,15 +332,20 @@ class _AndenDefectsScreenState extends State<AndenDefectsScreen> {
       puntosTotal: r.puntosTotal,
       disposicion: r.disposicion,
       motivo: r.motivo,
-      fecha: ahora,
-    ));
+      fecha: original?.fecha ?? ahora,
+    );
+    if (original == null) {
+      await _repo.guardarAnden(muestreo);
+    } else {
+      await _repo.actualizarAnden(muestreo);
+    }
     await sync.refrescarPendientes();
     if (sync.conectado) await sync.sincronizar();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(sync.conectado
-            ? 'Muestreo guardado y enviado'
-            : 'Muestreo guardado en el equipo (sin conexión)')));
+            ? (original == null ? 'Muestreo guardado y enviado' : 'Cambios guardados y enviados')
+            : (original == null ? 'Muestreo guardado en el equipo (sin conexión)' : 'Cambios guardados en el equipo (sin conexión)'))));
     Navigator.popUntil(context, (route) => route.isFirst);
   }
 
@@ -339,7 +360,7 @@ class _AndenDefectsScreenState extends State<AndenDefectsScreen> {
         .toList();
 
     return Scaffold(
-      appBar: AppBar(title: Text('Muestreo - ${widget.cultivo}')),
+      appBar: AppBar(title: Text(widget.registro == null ? 'Muestreo - ${widget.cultivo}' : 'Editar muestreo - ${widget.cultivo}')),
       body: Column(
         children: [
           Expanded(
