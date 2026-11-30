@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:crypto/crypto.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -69,38 +70,131 @@ class AuthService extends ChangeNotifier {
       RegExp(r'^[\w.+-]+@[\w-]+\.[\w.]+$').hasMatch(e);
 
   Future<String?> login(String email, String password) async {
+    final normalizedEmail = email.trim().toLowerCase();
+
+    // Sin red se conserva el acceso local. Con red, Supabase Auth es la
+    // fuente principal y el perfil remoto determina el rol.
+    try {
+      final connectivity = await Connectivity().checkConnectivity();
+      final offline = connectivity.every((r) => r == ConnectivityResult.none);
+      if (offline) return _loginLocal(normalizedEmail, password);
+    } catch (_) {
+      // Si no es posible consultar conectividad, intentamos Auth remoto.
+    }
+
+    AuthResponse response;
+    try {
+      response = await Supabase.instance.client.auth.signInWithPassword(
+        email: normalizedEmail,
+        password: password,
+      );
+    } on AuthException {
+      return 'Correo o contrasena incorrectos';
+    } catch (_) {
+      // Fallo de red/servicio: permite trabajar con una cuenta local ya
+      // validada previamente, sin convertir un rechazo de credenciales en
+      // un acceso alternativo.
+      return _loginLocal(normalizedEmail, password);
+    }
+
+    final remoteUser = response.user;
+    if (remoteUser == null) {
+      return 'No fue posible validar la cuenta en Supabase';
+    }
+
+    Map<String, dynamic>? profile;
+    try {
+      profile = await Supabase.instance.client
+          .from('cb_profiles')
+          .select('email, display_name, puesto, role, active')
+          .eq('user_id', remoteUser.id)
+          .maybeSingle();
+    } catch (_) {
+      await Supabase.instance.client.auth.signOut();
+      return 'No se pudo consultar tu perfil. Verifica los permisos de Supabase e intenta nuevamente.';
+    }
+
+    if (profile == null || profile['active'] != true) {
+      await Supabase.instance.client.auth.signOut();
+      return 'Tu cuenta no tiene un perfil activo en QUALYX. Contacta al administrador.';
+    }
+
+    final role = profile['role'] == 'admin' ? 'admin' : 'usuario';
+    final salt = _nuevaSal();
     final d = await AppDatabase.instance.db;
-    final rows = await d.query('users',
-        where: 'email = ? AND active = 1',
-        whereArgs: [email.trim().toLowerCase()],
-        limit: 1);
-    if (rows.isEmpty) return 'Correo o contrasena incorrectos';
+    final existing = await d.query(
+      'users',
+      where: 'email = ?',
+      whereArgs: [normalizedEmail],
+      limit: 1,
+    );
+    final values = <String, Object?>{
+      'email': normalizedEmail,
+      'display_name': (profile['display_name'] as String?) ?? normalizedEmail,
+      'puesto': (profile['puesto'] as String?) ?? '',
+      'password_hash': _hash(password, salt),
+      'salt': salt,
+      'role': role,
+      'active': 1,
+      'must_change_password': 0,
+      'created_at': existing.isNotEmpty
+          ? existing.first['created_at']
+          : DateTime.now().toIso8601String(),
+    };
+
+    final localId = existing.isEmpty
+        ? await d.insert('users', values)
+        : existing.first['id'] as int;
+    if (existing.isNotEmpty) {
+      await d.update('users', values, where: 'id = ?', whereArgs: [localId]);
+    }
+
+    final rows = await d.query(
+      'users',
+      where: 'id = ? AND active = 1',
+      whereArgs: [localId],
+      limit: 1,
+    );
+    if (rows.isEmpty) {
+      await Supabase.instance.client.auth.signOut();
+      return 'No fue posible preparar el acceso local';
+    }
+
+    _usuario = AppUser.fromMap(rows.first);
+    requiereCambioPassword =
+        ((rows.first['must_change_password'] as int?) ?? 0) == 1;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_kSessionKey, _usuario!.id);
+    notifyListeners();
+    return null;
+  }
+
+  /// Acceso offline: solo acepta credenciales guardadas y verificadas
+  /// previamente en este dispositivo.
+  Future<String?> _loginLocal(String email, String password) async {
+    final d = await AppDatabase.instance.db;
+    final rows = await d.query(
+      'users',
+      where: 'email = ? AND active = 1',
+      whereArgs: [email],
+      limit: 1,
+    );
+    if (rows.isEmpty) {
+      return 'No hay una cuenta guardada en este dispositivo. Conéctate a internet para ingresar por primera vez.';
+    }
+
     final row = rows.first;
     final hash = _hash(password, row['salt'] as String);
     if (hash != row['password_hash']) {
       return 'Correo o contrasena incorrectos';
     }
+
     _usuario = AppUser.fromMap(row);
-    // Se obliga a cambiar la contrasena si el admin la restablecio
-    // (bandera must_change_password) o si el admin inicial sigue con la
-    // contrasena de fabrica.
     final marcado = ((row['must_change_password'] as int?) ?? 0) == 1;
     requiereCambioPassword = marcado ||
         (_usuario!.esAdmin &&
             _hash(_passwordInicialAdmin, row['salt'] as String) == hash);
-    // La autenticación local sigue siendo la fuente de acceso offline.
-    // Si existe una cuenta Supabase con las mismas credenciales, abrir
-    // también la sesión remota para habilitar la sincronización protegida
-    // por RLS. Un fallo de red o una cuenta aún no provisionada NO bloquea
-    // el acceso local ni la captura.
-    try {
-      await Supabase.instance.client.auth.signInWithPassword(
-        email: email.trim().toLowerCase(),
-        password: password,
-      );
-    } catch (_) {
-      // La app debe seguir funcionando sin conexión.
-    }
+
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt(_kSessionKey, _usuario!.id);
     notifyListeners();
