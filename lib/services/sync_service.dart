@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
+import 'package:path/path.dart' as p;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../data/database.dart';
@@ -153,7 +155,6 @@ class SyncService extends ChangeNotifier {
     final p = Map<String, Object?>.from(row);
     p.remove('id');
     p.remove('sync_status');
-    p.remove('fotos_json'); // las fotos permanecen en el celular por ahora
 
     final userId = p.remove('user_id') as int?;
     final u = await _identidad(userId);
@@ -161,6 +162,30 @@ class SyncService extends ChangeNotifier {
     p['usuario_email'] = u['email'];
     p['usuario_nombre'] = u['nombre'];
     p['usuario_puesto'] = u['puesto'];
+
+    final fotosRaw = p['fotos_json'];
+    if (fotosRaw is String && fotosRaw.isNotEmpty) {
+      final decoded = jsonDecode(fotosRaw);
+      if (decoded is List) {
+        final remotePaths = <String>[];
+        final uid = Supabase.instance.client.auth.currentUser!.id;
+        final uuid = p['uuid'] as String;
+        for (final item in decoded) {
+          final localPath = item.toString();
+          final file = File(localPath);
+          if (!await file.exists()) {
+            throw StateError('No se encuentra la evidencia local: $localPath');
+          }
+          final remotePath = '$uid/$uuid/${p.basename(localPath)}';
+          await Supabase.instance.client.storage
+              .from('evidencias-muestreos')
+              .upload(remotePath, file,
+                  fileOptions: const FileOptions(upsert: true));
+          remotePaths.add(remotePath);
+        }
+        p['fotos_json'] = remotePaths;
+      }
+    }
 
     final dj = p['defectos_json'];
     if (dj is String && dj.isNotEmpty) {
