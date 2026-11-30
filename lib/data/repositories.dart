@@ -87,7 +87,7 @@ class MuestreoRepo {
   Future<int> pendientesDeSync() async {
     final d = await AppDatabase.instance.db;
     var total = 0;
-    for (final t in ['muestreos_anden', 'muestreos_proceso', 'semaforo']) {
+    for (final t in ['muestreos_anden', 'muestreos_proceso']) {
       final r = await d.rawQuery(
           'SELECT COUNT(*) c FROM $t WHERE sync_status = ?', ['pendiente']);
       total += (r.first['c'] as int?) ?? 0;
