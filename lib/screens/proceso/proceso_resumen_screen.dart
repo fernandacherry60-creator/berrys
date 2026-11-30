@@ -61,7 +61,7 @@ class ProcesoResumenScreen extends StatelessWidget {
     final pctP = pctProceso.pct;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Resumen del muestreo')),
+      appBar: AppBar(title: const Text('Resultado del muestreo')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
         children: [
