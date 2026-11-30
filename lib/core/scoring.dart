@@ -180,6 +180,9 @@ ResultadoScore calcularScoreAnden({
   if (!condicionPasa) {
     disposicion = 'RECHAZO';
     motivo = 'Condición supera 5%';
+  } else if ((conteos['Excreta de pajaro'] ?? 0) >= 1) {
+    disposicion = 'RECHAZO';
+    motivo = 'Excreta de pájaro: rechazo desde 1 fruto';
   } else if (veredictoApar == 'RECHAZO') {
     disposicion = 'RECHAZO';
     motivo = 'Apariencia en 15.6% o más';
