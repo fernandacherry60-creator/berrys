@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../core/theme.dart';
 import '../services/auth_service.dart';
+import '../widgets/qualyx_brand.dart';
 import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -56,26 +57,8 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Marca
-                  Container(
-                    width: 84,
-                    height: 84,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: AppColors.berry.withOpacity(0.1),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(Icons.spa_rounded,
-                        size: 44, color: AppColors.berry),
-                  ),
-                  const SizedBox(height: 20),
-                  Text('QUALYX',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.headlineMedium),
-                  const SizedBox(height: 6),
-                  Text('CONTROL DE CALIDAD · BERRIES',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodySmall),
+                  const QualyxLogo(size: 126),
+
                   const SizedBox(height: 36),
                   TextFormField(
                     controller: _usuario,
