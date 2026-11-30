@@ -4,7 +4,7 @@ import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
-import 'package:path/path.dart' as p;
+import 'package:path/path.dart' as path_util;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../data/database.dart';
@@ -176,7 +176,7 @@ class SyncService extends ChangeNotifier {
           if (!await file.exists()) {
             throw StateError('No se encuentra la evidencia local: $localPath');
           }
-          final remotePath = '$uid/$uuid/${p.basename(localPath)}';
+          final remotePath = '$uid/$uuid/${path_util.basename(localPath)}';
           await Supabase.instance.client.storage
               .from('evidencias-muestreos')
               .upload(remotePath, file,
