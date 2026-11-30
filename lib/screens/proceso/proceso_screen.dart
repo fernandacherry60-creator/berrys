@@ -53,7 +53,6 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
   final _cajas = TextEditingController();
   final _taras = TextEditingController();
   final _cuadrilla = TextEditingController();
-  final _muestreados = TextEditingController();
   final _pesoGramos = TextEditingController();
   final _larvas = TextEditingController(text: '0');
   final _empacableManual = TextEditingController();
@@ -135,8 +134,7 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
           pctProceso: pctP,
           presentacion: _presentacion,
           cuadrilla: _cuadrilla.text.trim(),
-          muestreados: _muestreados.text.trim(),
-          peso: double.tryParse(_pesoGramos.text.replaceAll(',', '.')),
+              peso: double.tryParse(_pesoGramos.text.replaceAll(',', '.')),
           frutosLarva: int.tryParse(_larvas.text) ?? 0,
           pctEmpacableManual: empacable,
           frutosMuestra: _totalFrutos,
@@ -189,7 +187,6 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
     _cajas.dispose();
     _taras.dispose();
     _cuadrilla.dispose();
-    _muestreados.dispose();
     _pesoGramos.dispose();
     _larvas.dispose();
     _empacableManual.dispose();
