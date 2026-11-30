@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/constants.dart';
 import '../../core/theme.dart';
 import '../../data/repositories.dart';
@@ -8,8 +9,8 @@ import 'anden_defects_screen.dart';
 /// Paso 1 del muestreo de anden: identificacion de la tarima.
 /// Estructura oficial del cliente: Rancho (catalogo), Sector (manual),
 /// Variedad y Presentacion (catalogo), Cuadrilla (manual).
-/// v1.3: la Licencia se captura al final de la pantalla de defectos
-/// (pedido de la clienta).
+/// Los últimos datos de origen se precargan para muestrear varias tarimas
+/// del mismo origen sin volver a capturarlos.
 class AndenFormScreen extends StatefulWidget {
   final String cultivo;
   const AndenFormScreen({super.key, required this.cultivo});
@@ -40,15 +41,33 @@ class _AndenFormScreenState extends State<AndenFormScreen> {
   Future<void> _cargar() async {
     final ranchos = await _repo.ranchos();
     final variedades = await _repo.variedades(widget.cultivo);
+    final prefs = await SharedPreferences.getInstance();
+    final ranchoGuardado = prefs.getString('anden_origen_rancho');
+    final sectorGuardado = prefs.getString('anden_origen_sector');
+    final variedadGuardada = prefs.getString('anden_origen_variedad');
+    final presentacionGuardada = prefs.getString('anden_origen_presentacion');
+    final cuadrillaGuardada = prefs.getString('anden_origen_cuadrilla');
     if (!mounted) return;
     setState(() {
       _ranchos = ranchos;
       _variedades = variedades;
+      _rancho = ranchos.contains(ranchoGuardado) ? ranchoGuardado : null;
+      _sector.text = sectorGuardado ?? '';
+      _variedad = variedades.contains(variedadGuardada) ? variedadGuardada : null;
+      _presentacion = kPresentaciones.any((p) => p.nombre == presentacionGuardada) ? presentacionGuardada : null;
+      _cuadrilla.text = cuadrillaGuardada ?? '';
     });
   }
 
-  void _continuar() {
+  Future<void> _continuar() async {
     if (!_form.currentState!.validate()) return;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('anden_origen_rancho', _rancho!);
+    await prefs.setString('anden_origen_sector', _sector.text.trim());
+    await prefs.setString('anden_origen_variedad', _variedad!);
+    await prefs.setString('anden_origen_presentacion', _presentacion!);
+    await prefs.setString('anden_origen_cuadrilla', _cuadrilla.text.trim());
+    if (!mounted) return;
     Navigator.push(
       context,
       MaterialPageRoute(
