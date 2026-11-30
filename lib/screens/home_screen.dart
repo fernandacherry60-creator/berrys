@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../core/theme.dart';
 import '../services/auth_service.dart';
 import '../widgets/common.dart';
+import '../widgets/qualyx_brand.dart';
 import 'admin_screen.dart';
 import 'dashboard_screen.dart';
 import 'anden/anden_form_screen.dart';
@@ -84,29 +85,25 @@ class HomeScreen extends StatelessWidget {
                 Text('CONTROL DE CALIDAD · BERRIES',
                     style: Theme.of(context).textTheme.bodySmall),
                 const SizedBox(height: 20),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text('Selecciona el cultivo', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-                        const SizedBox(height: 12),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            ChoiceChip(label: const Text('Frambuesa'), selected: true, onSelected: (_) {}),
-                            const ChoiceChip(label: Text('Zarzamora'), selected: false, onSelected: null),
-                            const ChoiceChip(label: Text('Fresa'), selected: false, onSelected: null),
-                            const ChoiceChip(label: Text('Arándano'), selected: false, onSelected: null),
-                          ],
-                        ),
-                        const SizedBox(height: 6),
-                        const Text('Actualmente disponible: Frambuesa', style: TextStyle(fontSize: 12, color: AppColors.inkSoft)),
-                      ],
+                Row(
+                  children: [
+                    const QualyxLogo(size: 48, showText: false),
+                    const SizedBox(width: 12),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Cultivo activo', style: TextStyle(
+                            color: AppColors.inkSoft, fontSize: 12,
+                          )),
+                          Text('Frambuesa', style: TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.w800,
+                          )),
+                        ],
+                      ),
                     ),
-                  ),
+                    const Chip(label: Text('Disponible')),
+                  ],
                 ),
                 const SizedBox(height: 16),
                 _ModuloCard(
