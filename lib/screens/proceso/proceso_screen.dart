@@ -402,6 +402,4 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
       ),
     );
   }
-}TextFormField(controller: _taras, keyboardType: TextInputType.number, inputFormatters: [FilteringTextInputFormatter.digitsOnly], decoration: const InputDecoration(labelText: 'Taras'), onChanged: (_) => setState(() {})),
-                const SizedBox(height: 10),
-                
+}
