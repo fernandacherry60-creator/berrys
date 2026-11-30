@@ -33,6 +33,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/icon/
+    - assets/branding/
 
 flutter_launcher_icons:
   android: true

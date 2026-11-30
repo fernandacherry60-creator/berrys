@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
 
-/// Identidad vectorial QUALYX: frutos rojos, hojas y marca de verificación.
+/// Identidad oficial QUALYX. En pantallas principales utiliza el logo
+/// proporcionado por la clienta; en espacios compactos conserva la marca.
 class QualyxLogo extends StatelessWidget {
   final double size;
   final bool showText;
@@ -10,29 +11,20 @@ class QualyxLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        SizedBox(
-          width: size,
-          height: size,
-          child: CustomPaint(painter: _QualyxMarkPainter()),
-        ),
-        if (showText) ...[
-          const SizedBox(height: 8),
-          Text('QUALYX', style: TextStyle(
-            color: AppColors.primary,
-            fontSize: size * .27,
-            fontWeight: FontWeight.w900,
-            letterSpacing: 2.2,
-          )),
-          const SizedBox(height: 2),
-          const Text('— CONTROL DE CALIDAD —',
-            style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700, letterSpacing: 1.1)),
-          const Text('BERRIES',
-            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 3, color: AppColors.primary)),
-        ],
-      ],
+    if (showText) {
+      return Image.asset(
+        'assets/branding/qualyx-logo.webp',
+        width: size * 1.55,
+        height: size * 1.42,
+        fit: BoxFit.contain,
+        filterQuality: FilterQuality.high,
+      );
+    }
+
+    return SizedBox(
+      width: size,
+      height: size,
+      child: CustomPaint(painter: _QualyxMarkPainter()),
     );
   }
 }
@@ -55,11 +47,14 @@ class _QualyxMarkPainter extends CustomPainter {
       ..moveTo(59, 30)..quadraticBezierTo(77, 2, 99, 15)
       ..quadraticBezierTo(88, 37, 59, 30)..close();
     canvas.drawPath(leaf2, green);
-    canvas.drawLine(const Offset(54, 30), const Offset(28, 23), Paint()..color=Colors.white.withOpacity(.65)..strokeWidth=1.4);
-    canvas.drawLine(const Offset(61, 30), const Offset(91, 18), Paint()..color=Colors.white.withOpacity(.65)..strokeWidth=1.4);
+    canvas.drawLine(const Offset(54, 30), const Offset(28, 23),
+        Paint()..color = Colors.white.withOpacity(.65)..strokeWidth = 1.4);
+    canvas.drawLine(const Offset(61, 30), const Offset(91, 18),
+        Paint()..color = Colors.white.withOpacity(.65)..strokeWidth = 1.4);
     void berry(Offset c, Paint p, double r) {
       canvas.drawCircle(c, r, p);
-      canvas.drawCircle(c.translate(-r*.28, -r*.3), r*.16, Paint()..color=Colors.white.withOpacity(.35));
+      canvas.drawCircle(c.translate(-r * .28, -r * .3),
+          r * .16, Paint()..color = Colors.white.withOpacity(.35));
     }
     berry(const Offset(38, 57), red, 15);
     berry(const Offset(67, 54), blue, 15);
