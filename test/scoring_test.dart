@@ -109,6 +109,15 @@ void main() {
       expect(r.disposicion, 'PASO');
     });
 
+    test('una sola excreta de pájaro fuerza rechazo', () {
+      final r = calcularScoreAnden(
+        conteos: const {'Excreta de pajaro': 1},
+        totalFrutos: 100,
+      );
+      expect(r.disposicion, 'RECHAZO');
+      expect(r.motivo, contains('Excreta de pájaro'));
+    });
+
     test('1 fruto con larva es reempaque, 2 son rechazo', () {
       final uno = calcularScoreAnden(
           conteos: const {}, totalFrutos: 100, frutosLarva: 1);
