@@ -227,6 +227,12 @@ class ExportService {
           'Taras',
           '% Proceso',
           'Frutos muestra',
+          'Presentación',
+          'Cuadrilla embaladora',
+          'Peso (g)',
+          'Frutos con larvas',
+          'Fruta buena',
+          'Potencial empacable manual (%)',
           'Agronomía (%)',
           'Poscosecha (%)',
           'Cosecha (%)',
@@ -247,6 +253,12 @@ class ExportService {
         m.taras ?? '',
         m.pctProceso == null ? '' : _num1(m.pctProceso!),
         m.frutosMuestra ?? '',
+        m.presentacion,
+        m.cuadrilla,
+        m.peso == null ? '' : _num1(m.peso!),
+        m.frutosLarva,
+        m.frutaBuena,
+        m.pctEmpacableManual == null ? '' : _num1(m.pctEmpacableManual!),
         _num1(m.porArea['Agronomia'] ?? 0),
         _num1(m.porArea['Poscosecha'] ?? 0),
         _num1(m.porArea['Cosecha'] ?? 0),
@@ -257,7 +269,7 @@ class ExportService {
       ]);
     }
     h.setColumnWidth(0, 17);
-    for (var c = 1; c < 14; c++) {
+    for (var c = 1; c < 20; c++) {
       h.setColumnWidth(c, 16);
     }
   }
