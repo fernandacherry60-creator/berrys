@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../data/database.dart';
 import '../data/models.dart';
@@ -68,10 +69,64 @@ class AuthService extends ChangeNotifier {
       RegExp(r'^[\w.+-]+@[\w-]+\.[\w.]+$').hasMatch(e);
 
   Future<String?> login(String email, String password) async {
+    final correo = email.trim().toLowerCase();
+
+    // Primero autentica contra Supabase. Esto crea la sesión que necesita
+    // la sincronización y permite que las cuentas creadas por la dueña
+    // funcionen también en dispositivos nuevos.
+    try {
+      final response = await Supabase.instance.client.auth.signInWithPassword(
+        email: correo,
+        password: password,
+      );
+      final remoto = response.user;
+      if (remoto != null) {
+        final perfil = await Supabase.instance.client
+            .from('cb_profiles')
+            .select('email,display_name,puesto,role,active')
+            .eq('user_id', remoto.id)
+            .maybeSingle();
+        if (perfil == null || perfil['active'] != true) {
+          await Supabase.instance.client.auth.signOut();
+          return 'La cuenta no tiene un perfil activo en QUALYX';
+        }
+
+        final role = perfil['role'] == 'admin' ? 'admin' : 'usuario';
+        final id = await _guardarUsuarioLocal(
+          email: correo,
+          nombre: (perfil['display_name'] as String?) ?? correo,
+          puesto: (perfil['puesto'] as String?) ?? '',
+          password: password,
+          role: role,
+        );
+        _usuario = AppUser(
+          id: id,
+          email: correo,
+          displayName: (perfil['display_name'] as String?) ?? correo,
+          puesto: (perfil['puesto'] as String?) ?? '',
+          role: role,
+        );
+        requiereCambioPassword = false;
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setInt(_kSessionKey, id);
+        notifyListeners();
+        return null;
+      }
+    } catch (_) {
+      // Sin conexión o cuenta local heredada: se conserva el acceso offline.
+    }
+
+    // El acceso local permite seguir trabajando sin internet. Se elimina
+    // cualquier sesión remota anterior para no sincronizar bajo la cuenta
+    // de otra persona que haya usado el mismo dispositivo.
+    try {
+      await Supabase.instance.client.auth.signOut();
+    } catch (_) {}
+
     final d = await AppDatabase.instance.db;
     final rows = await d.query('users',
         where: 'email = ? AND active = 1',
-        whereArgs: [email.trim().toLowerCase()],
+        whereArgs: [correo],
         limit: 1);
     if (rows.isEmpty) return 'Correo o contrasena incorrectos';
     final row = rows.first;
@@ -80,9 +135,6 @@ class AuthService extends ChangeNotifier {
       return 'Correo o contrasena incorrectos';
     }
     _usuario = AppUser.fromMap(row);
-    // Se obliga a cambiar la contrasena si el admin la restablecio
-    // (bandera must_change_password) o si el admin inicial sigue con la
-    // contrasena de fabrica.
     final marcado = ((row['must_change_password'] as int?) ?? 0) == 1;
     requiereCambioPassword = marcado ||
         (_usuario!.esAdmin &&
@@ -91,6 +143,93 @@ class AuthService extends ChangeNotifier {
     await prefs.setInt(_kSessionKey, _usuario!.id);
     notifyListeners();
     return null;
+  }
+
+  Future<int> _guardarUsuarioLocal({
+    required String email,
+    required String nombre,
+    required String puesto,
+    required String password,
+    required String role,
+  }) async {
+    final d = await AppDatabase.instance.db;
+    final existentes = await d.query(
+      'users',
+      where: 'email = ?',
+      whereArgs: [email],
+      limit: 1,
+    );
+    final salt = _nuevaSal();
+    final values = <String, Object?>{
+      'email': email,
+      'display_name': nombre,
+      'puesto': puesto,
+      'password_hash': _hash(password, salt),
+      'salt': salt,
+      'role': role,
+      'active': 1,
+      'must_change_password': 0,
+    };
+    if (existentes.isEmpty) {
+      return d.insert('users', {
+        ...values,
+        'created_at': DateTime.now().toIso8601String(),
+      });
+    }
+    final id = existentes.first['id'] as int;
+    await d.update('users', values, where: 'id = ?', whereArgs: [id]);
+    return id;
+  }
+
+  /// Crea una cuenta real de trabajador en Supabase mediante la función
+  /// protegida cb-create-worker. La llave secreta nunca sale del servidor.
+  Future<String?> crearTrabajadorRemoto({
+    required String nombre,
+    required String email,
+    required String password,
+    required String puesto,
+  }) async {
+    if (!(_usuario?.esAdmin ?? false)) return 'Solo la administradora puede crear cuentas';
+    if (Supabase.instance.client.auth.currentUser == null) {
+      return 'Conéctate e inicia sesión con la cuenta de administración para crear trabajadores';
+    }
+    final correo = email.trim().toLowerCase();
+    if (!_emailValido(correo)) return 'El correo no es válido';
+    if (nombre.trim().length < 2) return 'Escribe el nombre del trabajador';
+    if (password.length < 8) return 'La contraseña requiere al menos 8 caracteres';
+    if (puesto.trim().isEmpty) return 'Selecciona el puesto';
+
+    try {
+      final response = await Supabase.instance.client.functions.invoke(
+        'cb-create-worker',
+        body: {
+          'email': correo,
+          'password': password,
+          'name': nombre.trim(),
+          'puesto': puesto.trim(),
+        },
+      );
+      final data = response.data;
+      if (response.status < 200 || response.status >= 300) {
+        if (data is Map && data['error'] != null) {
+          return data['error'].toString();
+        }
+        return 'No se pudo crear la cuenta del trabajador';
+      }
+      if (data is! Map || data['ok'] != true) {
+        return 'Supabase no confirmó la creación de la cuenta';
+      }
+      await _guardarUsuarioLocal(
+        email: correo,
+        nombre: nombre.trim(),
+        puesto: puesto.trim(),
+        password: password,
+        role: 'usuario',
+      );
+      return null;
+    } catch (e) {
+      return 'No se pudo crear la cuenta: $e';
+    }
   }
 
   /// Registro con codigo de ingreso (un solo uso, define el acceso).
@@ -155,6 +294,11 @@ class AuthService extends ChangeNotifier {
   }
 
   Future<void> logout() async {
+    try {
+      await Supabase.instance.client.auth.signOut();
+    } catch (_) {
+      // El cierre local también debe funcionar sin internet.
+    }
     _usuario = null;
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_kSessionKey);
