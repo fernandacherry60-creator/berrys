@@ -126,6 +126,89 @@ class _AdminScreenState extends State<AdminScreen> {
     );
   }
 
+  Future<void> _crearTrabajador() async {
+    final nombre = TextEditingController();
+    final correo = TextEditingController();
+    final password = TextEditingController();
+    final puesto = TextEditingController(text: 'Trabajador');
+    var ocultar = true;
+    final datos = await showDialog<List<String>>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: const Text('Crear cuenta de trabajador'),
+          content: SizedBox(
+            width: 340,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextField(controller: nombre, textCapitalization: TextCapitalization.words,
+                    decoration: const InputDecoration(labelText: 'Nombre completo')),
+                  const SizedBox(height: 10),
+                  TextField(controller: correo, keyboardType: TextInputType.emailAddress,
+                    decoration: const InputDecoration(labelText: 'Correo electrónico')),
+                  const SizedBox(height: 10),
+                  TextField(controller: puesto,
+                    decoration: const InputDecoration(labelText: 'Puesto')),
+                  const SizedBox(height: 10),
+                  TextField(controller: password, obscureText: ocultar,
+                    decoration: InputDecoration(
+                      labelText: 'Contraseña (mínimo 8 caracteres)',
+                      suffixIcon: IconButton(
+                        onPressed: () => setDialogState(() => ocultar = !ocultar),
+                        icon: Icon(ocultar ? Icons.visibility : Icons.visibility_off),
+                      ),
+                    )),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, [
+                nombre.text.trim(), correo.text.trim(), puesto.text.trim(), password.text,
+              ]),
+              child: const Text('Crear cuenta'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (datos == null || !mounted) return;
+    final error = await context.read<AuthService>().crearTrabajador(
+      nombre: datos[0], email: datos[1], puesto: datos[2], password: datos[3],
+    );
+    if (!mounted) return;
+    if (error != null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
+      return;
+    }
+    await _cargar();
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Cuenta creada'),
+        content: SelectableText(
+          'Entrega estas credenciales al trabajador:\n\nCorreo: ${datos[1].trim().toLowerCase()}\nContraseña: ${datos[3]}\n\nGuárdalas ahora; la contraseña no se volverá a mostrar.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () async {
+              await Clipboard.setData(ClipboardData(
+                text: 'Correo: ${datos[1].trim().toLowerCase()}\nContraseña: ${datos[3]}',
+              ));
+            },
+            child: const Text('Copiar credenciales'),
+          ),
+          FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('Listo')),
+        ],
+      ),
+    );
+  }
+
   Future<void> _generarCodigo() async {
     final code =
         await context.read<AuthService>().generarCodigo(_rolCodigo);
@@ -247,6 +330,16 @@ class _AdminScreenState extends State<AdminScreen> {
                   ),
 
               ],
+            ),
+          ),
+          const TituloSeccion('Cuentas de trabajadores'),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.person_add_alt_1, color: AppColors.primary),
+              title: const Text('Crear trabajador'),
+              subtitle: const Text('La dueña define el correo y la contraseña de acceso'),
+              trailing: const Icon(Icons.add),
+              onTap: _crearTrabajador,
             ),
           ),
           const TituloSeccion('Codigos de ingreso'),
