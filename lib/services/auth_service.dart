@@ -116,12 +116,17 @@ class AuthService extends ChangeNotifier {
       // Sin conexión o cuenta local heredada: se conserva el acceso offline.
     }
 
-    // El acceso local permite seguir trabajando sin internet. Se elimina
-    // cualquier sesión remota anterior para no sincronizar bajo la cuenta
+    // El acceso local permite seguir trabajando sin internet. Si ya existe
+    // una sesión remota del mismo correo, se conserva para que la cola offline
+    // pueda sincronizarse al recuperar conexión. Nunca se conserva la sesión
     // de otra persona que haya usado el mismo dispositivo.
-    try {
-      await Supabase.instance.client.auth.signOut();
-    } catch (_) {}
+    final usuarioRemotoActual =
+        Supabase.instance.client.auth.currentUser?.email?.toLowerCase();
+    if (usuarioRemotoActual != null && usuarioRemotoActual != correo) {
+      try {
+        await Supabase.instance.client.auth.signOut();
+      } catch (_) {}
+    }
 
     final d = await AppDatabase.instance.db;
     final rows = await d.query('users',
