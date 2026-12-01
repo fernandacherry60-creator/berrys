@@ -210,6 +210,16 @@ void main() {
       }
     });
 
+    test('el dato independiente de fruta buena no altera el cálculo de defectos', () {
+      final normal = calcularProceso(const {'Verde': 10.0});
+      final conDatoAdicional = calcularProceso(const {
+        'Verde': 10.0,
+        '__fruta_buena_conteo': 40.0,
+      });
+      expect(conDatoAdicional.totalDefectos, normal.totalDefectos);
+      expect(conDatoAdicional.potencialEmpacable, normal.potencialEmpacable);
+    });
+
     test('sin defectos el potencial empacable es cero', () {
       final r = calcularProceso(const {});
       expect(r.potencialEmpacable, 0);
