@@ -4,6 +4,6 @@
 /// politicas RLS del servidor solo le permiten INSERTAR registros. No puede
 /// leer, modificar ni borrar nada. La llave secreta (sb_secret_...) JAMAS
 /// debe incluirse en la app.
-const String kSupabaseUrl = 'https://rtcncogedsyvnqsdfbeo.supabase.co';
+const String kSupabaseUrl = 'https://ujueurfpzafshvzqvjvx.supabase.co';
 const String kSupabaseKey =
-    'sb_publishable_h1F0E17QuZ_R7Q6sfWcG3g_NPMuXL2O';
+    'sb_publishable_N-1gQQAhx_3TORDoAXkPLw_rGhNZxYZ';
