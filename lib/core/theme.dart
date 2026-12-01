@@ -11,14 +11,14 @@ class AppColors {
   AppColors._();
 
   // Paleta principal: "huerto al amanecer".
-  static const Color primary = Color(0xFF14532D); // verde hoja profundo
-  static const Color primaryLight = Color(0xFF2E7D46);
-  static const Color berry = Color(0xFFB4234B); // frambuesa madura (accion / marca)
-  static const Color surface = Color(0xFFFAF7F2); // crema calido, descansa la vista
+  static const Color primary = Color(0xFFB7E21D); // verde limon QUALYX
+  static const Color primaryLight = Color(0xFF9FCB12);
+  static const Color berry = Color(0xFFD63384); // rosa frambuesa de marca
+  static const Color surface = Color(0xFFFFEAF2); // rosa suave QUALYX
   static const Color card = Color(0xFFFFFFFF);
   static const Color ink = Color(0xFF1C2321); // texto principal
   static const Color inkSoft = Color(0xFF5C6660); // texto secundario
-  static const Color line = Color(0xFFE4DFD6); // bordes sutiles
+  static const Color line = Color(0xFFF2C9D8); // bordes rosa suave
 
   // Semaforo (unico en toda la app).
   static const Color ok = Color(0xFF2E7D32);
@@ -117,11 +117,17 @@ ThemeData buildTheme() {
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
         backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.ink,
         minimumSize: const Size.fromHeight(54), // objetivo tactil grande
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
       ),
+    ),
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      backgroundColor: AppColors.primary,
+      foregroundColor: AppColors.ink,
+      elevation: 3,
+      shape: StadiumBorder(),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
