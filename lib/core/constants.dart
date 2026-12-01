@@ -72,6 +72,8 @@ const List<DefectoAnden> kDefectosAnden = [
   DefectoAnden('Sobre Maduro', 'Sobre Maduro', 'condicion',
       tolerancia: 0.035), // confirmado por el cliente: 3.5% (antes 0%)
   DefectoAnden('Cenicilla', 'Cenicilla', 'condicion', tolerancia: 0.035),
+  // Regla nueva solicitada: cualquier excreta de pájaro provoca rechazo.
+  DefectoAnden('Excreta de pajaro', 'Excreta de pájaro', 'condicion'),
   // ---- Apariencia (suman; v1.4: 15% = reempaque, >15% = rechazo) ----
   DefectoAnden('Verde', 'Verde', 'apariencia',
       tolerancia: 0.15, puntosMax: 15),
@@ -261,6 +263,7 @@ const List<DefectoProceso> kDefectosProceso = [
   DefectoProceso('Roya', 'Roya', 'Agronomia'),
   DefectoProceso('Cenicilla', 'Cenicilla', 'Agronomia'),
   DefectoProceso('Avejigada', 'Avejigada', 'Agronomia'),
+  DefectoProceso('Botrytis', 'Botrytis', 'Agronomia'),
   DefectoProceso('Mal formada', 'Malformada', 'Agronomia'),
   DefectoProceso('Extra chico', 'Extra chica', 'Agronomia'),
   DefectoProceso('Bicolor', 'Bicolor', 'Agronomia'),
@@ -275,9 +278,11 @@ const List<DefectoProceso> kDefectosProceso = [
   DefectoProceso('Quemadura de sol', 'Quemadura de sol', 'Actividades'),
   DefectoProceso('Dano por viento', 'Daño de viento', 'Actividades'),
   DefectoProceso('Dano mecanico', 'Daño mecánico', 'Actividades'),
+  DefectoProceso('Deshidratada', 'Deshidratada', 'Actividades'),
   // ---- Inocuidad ----
   DefectoProceso('Suciedad', 'Suciedad', 'Inocuidad'),
   DefectoProceso('Materia extrana', 'Materia extraña', 'Inocuidad'),
+  DefectoProceso('Excreta de pajaro', 'Excreta de pájaro', 'Inocuidad'),
 ];
 
 /// Etiqueta visible de un defecto de proceso a partir de su llave
