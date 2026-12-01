@@ -133,6 +133,121 @@ class _AdminScreenState extends State<AdminScreen> {
     setState(() => _ultimoCodigo = code);
   }
 
+  Future<void> _crearTrabajador() async {
+    final nombre = TextEditingController();
+    final email = TextEditingController();
+    final password = TextEditingController();
+    String puesto = kPuestos.first;
+    bool guardando = false;
+    String? error;
+
+    final creado = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: const Text('Crear cuenta de trabajador'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: nombre,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: const InputDecoration(labelText: 'Nombre completo'),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: email,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: const InputDecoration(labelText: 'Correo'),
+                ),
+                const SizedBox(height: 10),
+                DropdownButtonFormField<String>(
+                  value: puesto,
+                  decoration: const InputDecoration(labelText: 'Puesto'),
+                  items: [
+                    for (final p in kPuestos)
+                      DropdownMenuItem(value: p, child: Text(p)),
+                  ],
+                  onChanged: (v) => setDialogState(() => puesto = v ?? puesto),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: password,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Contraseña inicial (mín. 8 caracteres)',
+                  ),
+                ),
+                if (error != null) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    error!,
+                    style: const TextStyle(
+                      color: AppColors.danger,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: guardando ? null : () => Navigator.pop(ctx, false),
+              child: const Text('Cancelar'),
+            ),
+            FilledButton(
+              onPressed: guardando
+                  ? null
+                  : () async {
+                      setDialogState(() {
+                        guardando = true;
+                        error = null;
+                      });
+                      final resultado = await context
+                          .read<AuthService>()
+                          .crearTrabajadorRemoto(
+                            nombre: nombre.text,
+                            email: email.text,
+                            password: password.text,
+                            puesto: puesto,
+                          );
+                      if (!ctx.mounted) return;
+                      if (resultado == null) {
+                        Navigator.pop(ctx, true);
+                      } else {
+                        setDialogState(() {
+                          error = resultado;
+                          guardando = false;
+                        });
+                      }
+                    },
+              child: guardando
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Text('Crear cuenta'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    nombre.dispose();
+    email.dispose();
+    password.dispose();
+    if (creado == true && mounted) {
+      await _cargar();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Cuenta de trabajador creada')),
+      );
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -216,6 +331,15 @@ class _AdminScreenState extends State<AdminScreen> {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: _crearTrabajador,
+              icon: const Icon(Icons.person_add_alt_1),
+              label: const Text('Crear cuenta de trabajador'),
+            ),
+          ),
+          const SizedBox(height: 12),
           const TituloSeccion('Usuarios'),
           Card(
             child: Column(
