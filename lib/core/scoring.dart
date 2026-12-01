@@ -177,7 +177,14 @@ ResultadoScore calcularScoreAnden({
 
   String disposicion;
   String motivo;
-  if (!condicionPasa) {
+  // Excepción nueva y acotada solicitada por la clienta: una sola fruta
+  // con excreta de pájaro es rechazo. No cambia las fórmulas ni los
+  // umbrales aplicados al resto de los defectos.
+  final excretaPajaro = (conteos['Excreta de pajaro'] ?? 0) >= 1;
+  if (excretaPajaro) {
+    disposicion = 'RECHAZO';
+    motivo = 'Excreta de pájaro: rechazo automático';
+  } else if (!condicionPasa) {
     disposicion = 'RECHAZO';
     motivo = 'Condición supera 5%';
   } else if (veredictoApar == 'RECHAZO') {
