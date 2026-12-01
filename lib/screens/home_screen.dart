@@ -10,6 +10,7 @@ import 'anden/anden_form_screen.dart';
 import 'calculadora_screen.dart';
 import 'historial_screen.dart';
 import 'proceso/proceso_screen.dart';
+import 'pesos_clamshell_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -117,6 +118,19 @@ class HomeScreen extends StatelessWidget {
                       context,
                       MaterialPageRoute(
                           builder: (_) => const CalculadoraScreen())),
+                ),
+                const SizedBox(height: 14),
+                _ModuloCard(
+                  icono: Icons.scale_outlined,
+                  titulo: 'Pesos de Clamshells',
+                  descripcion:
+                      'Consulta el rango de peso requerido y verifica una presentación.',
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const PesosClamshellScreen(),
+                    ),
+                  ),
                 ),
               ],
             ),
