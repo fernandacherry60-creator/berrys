@@ -316,7 +316,7 @@ class _AndenDefectsScreenState extends State<AndenDefectsScreen> {
       cajasRecibidas: int.tryParse(_cajas.text) ?? 0,
       canastos: int.tryParse(_canastos.text) ?? 0,
       frutaMuestra: _totalFrutos,
-      licencia: '', // Campo legado: se conserva en el modelo por compatibilidad.
+      licencia: existente?.licencia ?? '', // Solo conserva datos históricos; ya no se captura ni se muestra.
       gradosBrix: double.tryParse(_brix.text),
       peso: double.tryParse(_peso.text),
       frutosLarva: _frutosLarva,
