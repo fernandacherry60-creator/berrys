@@ -7,6 +7,7 @@ import '../core/theme.dart';
 import '../data/models.dart';
 import '../data/repositories.dart';
 import '../services/auth_service.dart';
+import 'admin_registros_screen.dart';
 import '../widgets/common.dart';
 
 /// Administracion (solo rol admin): alta de usuarios y de catalogos.
@@ -371,6 +372,19 @@ class _AdminScreenState extends State<AdminScreen> {
                   ),
 
               ],
+            ),
+          ),
+          const TituloSeccion('Registros'),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.edit_note, color: AppColors.primary),
+              title: const Text('Editar muestreos'),
+              subtitle: const Text('Modificar registros de Andenes y Fruta proceso'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const AdminRegistrosScreen()),
+              ),
             ),
           ),
           const TituloSeccion('Codigos de ingreso'),
