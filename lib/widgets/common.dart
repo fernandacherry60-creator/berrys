@@ -6,7 +6,7 @@ import '../core/theme.dart';
 import '../services/sync_service.dart';
 
 /// Campo numerico grande con botones +/- : capturar con una mano y con
-guantes, sin pelearse con el teclado.
+/// guantes, sin pelearse con el teclado.
 class ContadorDefecto extends StatelessWidget {
   final String label;
   final int valor;
