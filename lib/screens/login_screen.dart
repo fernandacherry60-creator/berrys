@@ -7,7 +7,8 @@ import '../widgets/qualyx_brand.dart';
 import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  final String? expectedRole;
+  const LoginScreen({super.key, this.expectedRole});
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -35,7 +36,17 @@ class _LoginScreenState extends State<LoginScreen> {
       _error = null;
     });
     final auth = context.read<AuthService>();
-    final error = await auth.login(_usuario.text, _password.text);
+    var error = await auth.login(_usuario.text, _password.text);
+    if (error == null && widget.expectedRole != null) {
+      final isAdmin = auth.usuario?.esAdmin ?? false;
+      final roleMatches = widget.expectedRole == 'admin' ? isAdmin : !isAdmin;
+      if (!roleMatches) {
+        await auth.logout();
+        error = widget.expectedRole == 'admin'
+            ? 'Esta cuenta no tiene permisos de administradora.'
+            : 'Esta cuenta no tiene permisos de trabajador.';
+      }
+    }
     if (!mounted) return;
     setState(() {
       _cargando = false;
