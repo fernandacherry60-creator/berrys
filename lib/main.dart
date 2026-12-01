@@ -12,7 +12,7 @@ import 'services/sync_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Supabase.initialize(url: kSupabaseUrl, anonKey: kSupabaseKey);
+  await Supabase.initialize(url: kSupabaseUrl, publishableKey: kSupabaseKey);
   final auth = AuthService();
   final sync = SyncService();
   await auth.init();
