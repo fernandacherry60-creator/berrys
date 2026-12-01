@@ -38,6 +38,30 @@ class MuestreoRepo {
     await d.insert('muestreos_proceso', m.toMap());
   }
 
+  Future<void> actualizarAnden(MuestreoAnden m) async {
+    final d = await AppDatabase.instance.db;
+    final datos = m.toMap();
+    datos['sync_status'] = 'pendiente';
+    await d.update(
+      'muestreos_anden',
+      datos,
+      where: 'uuid = ?',
+      whereArgs: [m.uuid],
+    );
+  }
+
+  Future<void> actualizarProceso(MuestreoProceso m) async {
+    final d = await AppDatabase.instance.db;
+    final datos = m.toMap();
+    datos['sync_status'] = 'pendiente';
+    await d.update(
+      'muestreos_proceso',
+      datos,
+      where: 'uuid = ?',
+      whereArgs: [m.uuid],
+    );
+  }
+
   Future<void> guardarSemaforo({
     required String uuid,
     required int userId,
