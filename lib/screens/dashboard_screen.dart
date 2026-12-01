@@ -43,7 +43,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final userId = auth.usuario!.veTodo ? null : auth.usuario!.id;
     final anden = await _repo.listarAnden(userId: userId);
     final proceso = await _repo.listarProceso(userId: userId);
-    final predios = {'Todos', ...anden.map((m) => m.rancho)};
+    final predios = {
+      'Todos',
+      ...anden.map((m) => m.rancho),
+      ...proceso.map((m) => m.rancho).where((r) => r.isNotEmpty),
+    };
     if (!mounted) return;
     setState(() {
       _anden = anden;
