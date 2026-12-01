@@ -61,8 +61,9 @@ class CropSelectionScreen extends StatelessWidget {
                     fontWeight: FontWeight.w800)),
                 const SizedBox(height: 18),
                 _CropButton(label: 'Frambuesa', enabled: true,
-                  onTap: () => Navigator.push(context,
-                    MaterialPageRoute(builder: (_) => const LoginScreen()))),
+                  onTap: () => ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text(
+                      'Selecciona tu tipo de acceso: administradora o trabajador.')))),
                 const SizedBox(height: 10),
                 const _CropButton(label: 'Zarzamora'),
                 const SizedBox(height: 10),
