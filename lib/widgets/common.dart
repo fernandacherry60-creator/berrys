@@ -86,9 +86,13 @@ class _Boton extends StatelessWidget {
           width: 44,
           height: 44,
           alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: onTap == null ? AppColors.surface : AppColors.primary,
+            borderRadius: BorderRadius.circular(12),
+          ),
           child: Icon(icono,
               size: 24,
-              color: onTap == null ? AppColors.line : AppColors.primary),
+              color: onTap == null ? AppColors.inkSoft : AppColors.ink),
         ),
       ),
     );
