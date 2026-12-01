@@ -39,7 +39,8 @@ import 'proceso_resumen_screen.dart';
 /// registros viejos).
 class ProcesoScreen extends StatefulWidget {
   final String cultivo;
-  const ProcesoScreen({super.key, required this.cultivo});
+  final MuestreoProceso? registroExistente;
+  const ProcesoScreen({super.key, required this.cultivo, this.registroExistente});
 
   @override
   State<ProcesoScreen> createState() => _ProcesoScreenState();
@@ -62,11 +63,31 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
   String? _rancho;
   bool _guardando = false;
   int _paso = 0;
-  final DateTime _fecha = DateTime.now();
+  late final DateTime _fecha;
 
   @override
   void initState() {
     super.initState();
+    final existente = widget.registroExistente;
+    _fecha = existente?.fecha ?? DateTime.now();
+    if (existente != null) {
+      _frutos.text = '${existente.frutosMuestra ?? 100}';
+      _cajas.text = existente.cajas?.toString() ?? '';
+      _taras.text = existente.taras?.toString() ?? '';
+      _presentacion = existente.presentacion;
+      _cuadrilla.text = existente.cuadrilla;
+      _peso.text = existente.peso?.toString() ?? '';
+      _larvas.text = '${existente.frutosLarva}';
+      _frutaBuena.text = '${existente.frutaBuena}';
+      _pctEmpacableManual.text = existente.pctEmpacableManual?.toString() ?? '';
+      _rancho = existente.rancho.isEmpty ? null : existente.rancho;
+      final total = existente.frutosMuestra ?? 100;
+      for (final e in existente.defectos.entries) {
+        if (kDefectosProceso.any((d) => d.nombre == e.key)) {
+          _conteos[e.key] = (e.value * total / 100).round();
+        }
+      }
+    }
     _cargarRanchos();
   }
 
@@ -165,9 +186,11 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
     final auth = context.read<AuthService>();
     final sync = context.read<SyncService>();
     final ahora = DateTime.now();
-    await _repo.guardarProceso(MuestreoProceso(
-      uuid: '${auth.usuario!.id}-${ahora.microsecondsSinceEpoch}',
-      userId: auth.usuario!.id,
+    final existente = widget.registroExistente;
+    final registro = MuestreoProceso(
+      id: existente?.id,
+      uuid: existente?.uuid ?? '${auth.usuario!.id}-${ahora.microsecondsSinceEpoch}',
+      userId: existente?.userId ?? auth.usuario!.id,
       cultivo: widget.cultivo,
       frutosMuestra: _totalFrutos,
       rancho: _rancho!,
@@ -184,8 +207,14 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
       porArea: r.porArea,
       totalDefectos: r.totalDefectos,
       potencialEmpacable: r.potencialEmpacable,
-      fecha: ahora,
-    ));
+      fecha: existente?.fecha ?? ahora,
+      syncStatus: 'pendiente',
+    );
+    if (existente == null) {
+      await _repo.guardarProceso(registro);
+    } else {
+      await _repo.actualizarProceso(registro);
+    }
     await sync.refrescarPendientes();
     if (sync.conectado) await sync.sincronizar();
     if (!mounted) return;
@@ -216,7 +245,9 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
     final pctP = _pctProceso;
     return Scaffold(
       appBar: AppBar(
-        title: Text(['Captura de datos', 'Formato de muestreo', 'Resultados'][_paso]),
+        title: Text(widget.registroExistente == null
+            ? ['Captura de datos', 'Formato de muestreo', 'Resultados'][_paso]
+            : 'Editar muestreo - ${['Captura de datos', 'Formato de muestreo', 'Resultados'][_paso]}'),
       ),
       body: Column(
         children: [
