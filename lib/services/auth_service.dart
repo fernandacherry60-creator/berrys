@@ -74,6 +74,7 @@ class AuthService extends ChangeNotifier {
     // Primero autentica contra Supabase. Esto crea la sesión que necesita
     // la sincronización y permite que las cuentas creadas por la dueña
     // funcionen también en dispositivos nuevos.
+    var autenticacionRemotaIniciada = false;
     try {
       final response = await Supabase.instance.client.auth.signInWithPassword(
         email: correo,
@@ -81,6 +82,7 @@ class AuthService extends ChangeNotifier {
       );
       final remoto = response.user;
       if (remoto != null) {
+        autenticacionRemotaIniciada = true;
         final perfil = await Supabase.instance.client
             .from('cb_profiles')
             .select('email,display_name,puesto,role,active')
@@ -113,6 +115,13 @@ class AuthService extends ChangeNotifier {
         return null;
       }
     } catch (_) {
+      // Si Auth sí creó una sesión pero falló la lectura del perfil, se limpia
+      // para no dejar una sesión remota sin identidad local verificada.
+      if (autenticacionRemotaIniciada) {
+        try {
+          await Supabase.instance.client.auth.signOut();
+        } catch (_) {}
+      }
       // Sin conexión o cuenta local heredada: se conserva el acceso offline.
     }
 
