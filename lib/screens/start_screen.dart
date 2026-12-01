@@ -73,6 +73,29 @@ class CropSelectionScreen extends StatelessWidget {
                 const Text('Por el momento, solo Frambuesa está habilitada.',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: AppColors.inkSoft, fontSize: 12)),
+                const SizedBox(height: 26),
+                Text('Iniciar sesión', style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800)),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: () => Navigator.push(context, MaterialPageRoute(
+                      builder: (_) => const LoginScreen(expectedRole: 'admin'))),
+                    icon: const Icon(Icons.admin_panel_settings_outlined),
+                    label: const Text('Ingresar como administradora'),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () => Navigator.push(context, MaterialPageRoute(
+                      builder: (_) => const LoginScreen(expectedRole: 'usuario'))),
+                    icon: const Icon(Icons.badge_outlined),
+                    label: const Text('Ingresar como trabajador'),
+                  ),
+                ),
               ],
             ),
           ),
