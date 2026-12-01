@@ -178,7 +178,7 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
       peso: _pesoGramos,
       frutosLarva: _frutosLarva,
       frutaBuena: _nFrutaBuena,
-      pctEmpacableManual: _pctEmpacableManual,
+      pctEmpacableManual: _pctManualValor,
       defectos: _pct,
       porArea: r.porArea,
       totalDefectos: r.totalDefectos,
