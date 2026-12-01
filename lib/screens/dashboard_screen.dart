@@ -67,8 +67,39 @@ class _DashboardScreenState extends State<DashboardScreen> {
           (_predio == 'Todos' || m.rancho == _predio))
       .toList();
 
-  List<MuestreoProceso> get _procesoFiltrado =>
-      _proceso.where((m) => !m.fecha.isBefore(_desde)).toList();
+  List<MuestreoProceso> get _procesoFiltrado => _proceso
+      .where((m) =>
+          !m.fecha.isBefore(_desde) &&
+          (_predio == 'Todos' || m.rancho == _predio))
+      .toList();
+
+  List<MapEntry<String, int>> get _defectosAndenOrdenados {
+    final totales = <String, int>{};
+    for (final m in _andenFiltrado) {
+      for (final e in m.defectos.entries) {
+        if (e.value > 0) totales[e.key] = (totales[e.key] ?? 0) + e.value;
+      }
+    }
+    final items = totales.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    return items;
+  }
+
+  List<MapEntry<String, double>> get _defectosProcesoOrdenados {
+    final valores = <String, List<double>>{};
+    for (final m in _procesoFiltrado) {
+      for (final e in m.defectos.entries) {
+        if (e.value > 0) valores.putIfAbsent(e.key, () => []).add(e.value);
+      }
+    }
+    final promedios = <String, double>{
+      for (final e in valores.entries)
+        e.key: e.value.reduce((a, b) => a + b) / e.value.length,
+    };
+    final items = promedios.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    return items;
+  }
 
 
   Future<void> _exportarExcel() async {
@@ -228,6 +259,50 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ),
+                  const TituloSeccion('Defectos por período y rancho'),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('Andenes · frutos contados',
+                              style: TextStyle(fontWeight: FontWeight.w800)),
+                          if (_defectosAndenOrdenados.isEmpty)
+                            const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 8),
+                              child: Text('Sin defectos registrados.',
+                                  style: TextStyle(color: AppColors.inkSoft)),
+                            ),
+                          for (final e in _defectosAndenOrdenados.take(5))
+                            ListTile(
+                              dense: true,
+                              contentPadding: EdgeInsets.zero,
+                              title: Text(e.key),
+                              trailing: Text('${e.value} frutos',
+                                  style: const TextStyle(fontWeight: FontWeight.w800)),
+                            ),
+                          const Divider(),
+                          const Text('Fruta proceso · promedio por muestra',
+                              style: TextStyle(fontWeight: FontWeight.w800)),
+                          if (_defectosProcesoOrdenados.isEmpty)
+                            const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 8),
+                              child: Text('Sin defectos registrados.',
+                                  style: TextStyle(color: AppColors.inkSoft)),
+                            ),
+                          for (final e in _defectosProcesoOrdenados.take(5))
+                            ListTile(
+                              dense: true,
+                              contentPadding: EdgeInsets.zero,
+                              title: Text(e.key),
+                              trailing: Text('${e.value.toStringAsFixed(1)}%',
+                                  style: const TextStyle(fontWeight: FontWeight.w800)),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
                   const SizedBox(height: 24),
                 ],
               ),
