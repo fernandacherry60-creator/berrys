@@ -29,6 +29,12 @@ class ProcesoResumenScreen extends StatelessWidget {
   final int? taras;
   final ResultadoPctProceso pctProceso;
   final int frutosMuestra;
+  final String presentacion;
+  final String cuadrilla;
+  final double? peso;
+  final int frutosLarva;
+  final int frutaBuena;
+  final double? pctEmpacableManual;
   final Map<String, int> conteos; // nombre -> frutos contados
   final Map<String, double> pct; // nombre -> % (0..100)
   final ResultadoProceso resultado;
@@ -42,6 +48,12 @@ class ProcesoResumenScreen extends StatelessWidget {
     required this.taras,
     required this.pctProceso,
     required this.frutosMuestra,
+    this.presentacion = '6 oz',
+    this.cuadrilla = '',
+    this.peso,
+    this.frutosLarva = 0,
+    this.frutaBuena = 0,
+    this.pctEmpacableManual,
     required this.conteos,
     required this.pct,
     required this.resultado,
@@ -89,6 +101,11 @@ class ProcesoResumenScreen extends StatelessWidget {
                 _FilaDato('Rancho', rancho.isEmpty ? '-' : rancho),
                 _FilaDato('Cajas', cajas == null ? '-' : '$cajas'),
                 _FilaDato('Taras', taras == null ? '-' : '$taras'),
+                _FilaDato('Presentación', presentacion),
+                if (cuadrilla.isNotEmpty) _FilaDato('Cuadrilla embaladora', cuadrilla),
+                if (peso != null) _FilaDato('Peso (g)', peso!.toStringAsFixed(1)),
+                _FilaDato('Frutos con larvas', '$frutosLarva'),
+                _FilaDato('Fruta buena', '$frutaBuena'),
                 Container(
                   color: pctP == null
                       ? AppColors.surface
@@ -258,6 +275,14 @@ class ProcesoResumenScreen extends StatelessWidget {
                               fontSize: 11.5, color: AppColors.inkSoft),
                         ),
                       ),
+                      if (pctEmpacableManual != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: _FilaDato(
+                            'Potencial empacable manual (referencia)',
+                            '${pctEmpacableManual!.toStringAsFixed(1)}%',
+                          ),
+                        ),
                     ],
                   ),
                 ),
