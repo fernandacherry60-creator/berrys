@@ -19,6 +19,7 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthService>();
     final nombre = auth.usuario?.displayName ?? '';
+    final esAdmin = auth.usuario?.esAdmin ?? false;
 
     return Scaffold(
       appBar: AppBar(
@@ -36,7 +37,7 @@ class HomeScreen extends StatelessWidget {
             onPressed: () => Navigator.push(context,
                 MaterialPageRoute(builder: (_) => const HistorialScreen())),
           ),
-          if (auth.usuario?.esAdmin ?? false)
+          if (esAdmin)
             IconButton(
               tooltip: 'Administracion',
               icon: const Icon(Icons.admin_panel_settings_outlined),
@@ -57,10 +58,6 @@ class HomeScreen extends StatelessWidget {
                         onPressed: () => Navigator.pop(ctx, false),
                         child: const Text('Cancelar')),
                     FilledButton(
-                        style: FilledButton.styleFrom(
-                            minimumSize: const Size(0, 44),
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 20)),
                         onPressed: () => Navigator.pop(ctx, true),
                         child: const Text('Salir')),
                   ],
@@ -78,67 +75,84 @@ class HomeScreen extends StatelessWidget {
           const BannerConexion(),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
               children: [
+                Center(
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: QualyxLogo(size: 104),
+                  ),
+                ),
                 Text('Hola, $nombre',
-                    style: Theme.of(context).textTheme.titleLarge),
-                Text('CONTROL DE CALIDAD · BERRIES',
-                    style: Theme.of(context).textTheme.bodySmall),
-                const SizedBox(height: 20),
-                Row(
-                  children: [
-                    const QualyxLogo(size: 48, showText: false),
-                    const SizedBox(width: 12),
-                    const Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('Cultivo activo', style: TextStyle(
-                            color: AppColors.inkSoft, fontSize: 12,
-                          )),
-                          Text('Frambuesa', style: TextStyle(
-                            fontSize: 18, fontWeight: FontWeight.w800,
-                          )),
-                        ],
-                      ),
-                    ),
-                    const Chip(label: Text('Disponible')),
-                  ],
+                    style: Theme.of(context).textTheme.titleLarge,
+                    textAlign: TextAlign.center),
+                const SizedBox(height: 4),
+                Text(
+                  esAdmin ? 'PANEL DE ADMINISTRADOR' : 'PANEL DE TRABAJADOR',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    letterSpacing: 1.1, fontWeight: FontWeight.w800,
+                    color: AppColors.primary),
+                  textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 16),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    child: Row(
+                      children: [
+                        const QualyxLogo(size: 42, showText: false),
+                        const SizedBox(width: 12),
+                        const Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('Cultivo activo', style: TextStyle(
+                                color: AppColors.inkSoft, fontSize: 12)),
+                              Text('Frambuesa', style: TextStyle(
+                                fontSize: 17, fontWeight: FontWeight.w800)),
+                            ],
+                          ),
+                        ),
+                        const Chip(
+                          avatar: Icon(Icons.check_circle, size: 16,
+                              color: AppColors.ok),
+                          label: Text('Disponible'),
+                          visualDensity: VisualDensity.compact,
+                          backgroundColor: AppColors.okBg,
+                          side: BorderSide.none,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
                 _ModuloCard(
                   icono: Icons.local_shipping_outlined,
                   titulo: 'Andenes',
                   descripcion:
                       'Muestreo en recepcion: score de condicion y apariencia, disposicion de la tarima.',
-                  onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) =>
-                              const AndenFormScreen(cultivo: 'Frambuesa'))),
+                  onTap: () => Navigator.push(context,
+                    MaterialPageRoute(builder: (_) =>
+                      const AndenFormScreen(cultivo: 'Frambuesa'))),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 10),
                 _ModuloCard(
                   icono: Icons.science_outlined,
                   titulo: 'Fruta proceso',
                   descripcion:
                       'Conteo de frutos por defecto, áreas de enfoque y potencial empacable.',
-                  onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) =>
-                              const ProcesoScreen(cultivo: 'Frambuesa'))),
+                  onTap: () => Navigator.push(context,
+                    MaterialPageRoute(builder: (_) =>
+                      const ProcesoScreen(cultivo: 'Frambuesa'))),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 10),
                 _ModuloCard(
                   icono: Icons.calculate_outlined,
                   titulo: 'Calculadora de defectos',
                   descripcion:
                       'Simula un muestreo: porcentajes, puntos y disposición al instante, sin guardar registros.',
-                  onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) => const CalculadoraScreen())),
+                  onTap: () => Navigator.push(context,
+                    MaterialPageRoute(builder: (_) => const CalculadoraScreen())),
                 ),
               ],
             ),
@@ -147,7 +161,6 @@ class HomeScreen extends StatelessWidget {
       ),
     );
   }
-
 }
 
 class _ModuloCard extends StatelessWidget {
@@ -155,6 +168,7 @@ class _ModuloCard extends StatelessWidget {
   final String titulo;
   final String descripcion;
   final VoidCallback onTap;
+
   const _ModuloCard({
     required this.icono,
     required this.titulo,
@@ -165,38 +179,52 @@ class _ModuloCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Padding(
-          padding: const EdgeInsets.all(18),
-          child: Row(
-            children: [
-              Container(
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withOpacity(0.08),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Icon(icono, size: 30, color: AppColors.primary),
+      elevation: 4,
+      shadowColor: AppColors.primary.withOpacity(.13),
+      clipBehavior: Clip.antiAlias,
+      child: Theme(
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          leading: Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [AppColors.primary, AppColors.primaryLight],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
               ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(titulo,
-                        style: Theme.of(context).textTheme.titleMedium),
-                    const SizedBox(height: 4),
-                    Text(descripcion,
-                        style: Theme.of(context).textTheme.bodySmall),
-                  ],
+              borderRadius: BorderRadius.circular(15),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.primary.withOpacity(.18),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
                 ),
-              ),
-              const Icon(Icons.chevron_right, color: AppColors.inkSoft),
-            ],
+              ],
+            ),
+            child: Icon(icono, color: Colors.white, size: 25),
           ),
+          title: Text(titulo,
+              style: Theme.of(context).textTheme.titleMedium),
+          subtitle: const Text('Toca para desplegar opciones'),
+          trailing: const Icon(Icons.keyboard_arrow_down_rounded, size: 28),
+          children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(descripcion,
+                  style: Theme.of(context).textTheme.bodySmall),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: onTap,
+                icon: const Icon(Icons.arrow_forward_rounded),
+                label: const Text('Abrir módulo'),
+              ),
+            ),
+          ],
         ),
       ),
     );

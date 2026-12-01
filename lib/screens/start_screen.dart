@@ -34,9 +34,7 @@ class _AppEntryScreenState extends State<AppEntryScreen> {
     }
     return Consumer<AuthService>(
       builder: (_, auth, __) {
-        if (auth.autenticado) {
-          return const HomeScreen();
-        }
+        if (auth.autenticado) return const HomeScreen();
         return const CropSelectionScreen();
       },
     );
@@ -57,9 +55,10 @@ class CropSelectionScreen extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 const QualyxLogo(size: 138),
-                const SizedBox(height: 30),
+                const SizedBox(height: 26),
                 Text('Selecciona el cultivo',
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w800)),
                 const SizedBox(height: 18),
                 _CropButton(label: 'Frambuesa', enabled: true,
                   onTap: () => Navigator.push(context,
@@ -92,13 +91,22 @@ class _CropButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SizedBox(
     width: double.infinity,
-    child: OutlinedButton(
+    child: OutlinedButton.icon(
       onPressed: enabled ? onTap : null,
       style: OutlinedButton.styleFrom(
-        padding: const EdgeInsets.symmetric(vertical: 16),
-        side: BorderSide(color: enabled ? AppColors.primary : AppColors.line),
+        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 18),
+        backgroundColor: enabled ? const Color(0xFFFFE7F0) : Colors.white,
+        side: BorderSide(
+          color: enabled ? AppColors.primary : AppColors.line,
+          width: enabled ? 1.7 : 1,
+        ),
       ),
-      child: Text(label),
+      icon: Icon(
+        Icons.circle,
+        size: 12,
+        color: enabled ? AppColors.primary : AppColors.inkSoft,
+      ),
+      label: Text(label),
     ),
   );
 }
