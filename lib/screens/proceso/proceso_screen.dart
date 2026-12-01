@@ -52,6 +52,12 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
   final _frutos = TextEditingController(text: '100');
   final _cajas = TextEditingController();
   final _taras = TextEditingController();
+  final _cuadrilla = TextEditingController();
+  final _peso = TextEditingController();
+  final _larvas = TextEditingController(text: '0');
+  final _frutaBuena = TextEditingController(text: '0');
+  final _pctEmpacableManual = TextEditingController();
+  String _presentacion = '6 oz';
   List<String> _ranchos = [];
   String? _rancho;
   bool _guardando = false;
@@ -73,6 +79,10 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
   int get _totalConteos => _conteos.values.fold<int>(0, (a, b) => a + b);
   int get _nCajas => int.tryParse(_cajas.text) ?? 0;
   int get _nTaras => int.tryParse(_taras.text) ?? 0;
+  int get _frutosLarva => int.tryParse(_larvas.text) ?? 0;
+  int get _nFrutaBuena => int.tryParse(_frutaBuena.text) ?? 0;
+  double? get _pesoGramos => double.tryParse(_peso.text);
+  double? get _pctEmpacableManual => double.tryParse(_pctEmpacableManual.text);
 
   ResultadoPctProceso get _pctProceso =>
       calcularPctProceso(cajas: _nCajas, taras: _nTaras);
@@ -107,6 +117,19 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
       _aviso('Los frutos con defecto superan el total de la muestra');
       return;
     }
+    if (_nFrutaBuena < 0 || _nFrutaBuena > _totalFrutos) {
+      _aviso('La fruta buena no puede superar los frutos inspeccionados');
+      return;
+    }
+    if (_frutosLarva < 0) {
+      _aviso('Indica una cantidad válida de frutos con larvas');
+      return;
+    }
+    final manual = _pctEmpacableManual;
+    if (manual != null && (manual < 0 || manual > 100)) {
+      _aviso('El porcentaje empacable manual debe estar entre 0 y 100');
+      return;
+    }
     final r = _r;
     final pctP = _pctProceso;
 
@@ -123,6 +146,12 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
           taras: _nTaras > 0 ? _nTaras : null,
           pctProceso: pctP,
           frutosMuestra: _totalFrutos,
+          presentacion: _presentacion,
+          cuadrilla: _cuadrilla.text.trim(),
+          peso: _pesoGramos,
+          frutosLarva: _frutosLarva,
+          frutaBuena: _nFrutaBuena,
+          pctEmpacableManual: _pctEmpacableManual,
           conteos: Map.of(_conteos)..removeWhere((_, v) => v == 0),
           pct: _pct,
           resultado: r,
@@ -144,6 +173,12 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
       cajas: _nCajas > 0 ? _nCajas : null,
       taras: _nTaras > 0 ? _nTaras : null,
       pctProceso: pctP.pct,
+      presentacion: _presentacion,
+      cuadrilla: _cuadrilla.text.trim(),
+      peso: _pesoGramos,
+      frutosLarva: _frutosLarva,
+      frutaBuena: _nFrutaBuena,
+      pctEmpacableManual: _pctEmpacableManual,
       defectos: _pct,
       porArea: r.porArea,
       totalDefectos: r.totalDefectos,
@@ -165,6 +200,11 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
     _frutos.dispose();
     _cajas.dispose();
     _taras.dispose();
+    _cuadrilla.dispose();
+    _peso.dispose();
+    _larvas.dispose();
+    _frutaBuena.dispose();
+    _pctEmpacableManual.dispose();
     super.dispose();
   }
 
@@ -209,6 +249,29 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
                             DropdownMenuItem(value: r, child: Text(r)),
                         ],
                         onChanged: (v) => setState(() => _rancho = v),
+                      ),
+                    ),
+                  ],
+                ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: DropdownButtonFormField<String>(
+                        value: _presentacion,
+                        decoration: const InputDecoration(labelText: 'Presentación'),
+                        items: [
+                          for (final p in kPresentaciones)
+                            DropdownMenuItem(value: p.nombre, child: Text(p.nombre)),
+                        ],
+                        onChanged: (v) => setState(() => _presentacion = v ?? _presentacion),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: TextFormField(
+                        controller: _cuadrilla,
+                        textCapitalization: TextCapitalization.words,
+                        decoration: const InputDecoration(labelText: 'Cuadrilla embaladora'),
                       ),
                     ),
                   ],
@@ -350,6 +413,38 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
                           color: AppColors.danger),
                     ),
                   ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextFormField(
+                        controller: _peso,
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        inputFormatters: [
+                          FilteringTextInputFormatter.allow(RegExp(r'[\\d.]')),
+                        ],
+                        decoration: const InputDecoration(labelText: 'Peso (g)'),
+                        onChanged: (_) => setState(() {}),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: TextFormField(
+                        controller: _larvas,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                        decoration: const InputDecoration(labelText: 'Frutos con larvas'),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                TextFormField(
+                  controller: _frutaBuena,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  decoration: const InputDecoration(labelText: 'Fruta buena'),
+                ),
+                const SizedBox(height: 14),
                 // v1.4: defectos agrupados por area de enfoque, como la
                 // columna izquierda de la hoja de la clienta.
                 for (final area in kAreasActivas) ...[
@@ -460,6 +555,18 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
                             'Verde hasta 15%, ámbar 15-20%, rojo 20% o más.',
                             style: TextStyle(
                                 fontSize: 11.5, color: AppColors.inkSoft),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        TextFormField(
+                          controller: _pctEmpacableManual,
+                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          inputFormatters: [
+                            FilteringTextInputFormatter.allow(RegExp(r'[\\d.]')),
+                          ],
+                          decoration: const InputDecoration(
+                            labelText: 'Potencial empacable manual (%)',
+                            helperText: 'Dato de referencia; no sustituye el cálculo original.',
                           ),
                         ),
                       ],
