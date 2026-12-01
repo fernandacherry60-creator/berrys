@@ -185,20 +185,23 @@ class MuestreoProceso {
   final String uuid;
   final int userId;
   final String cultivo;
-
-  /// v1.3: frutos totales de la muestra (por defecto 100). Los registros
-  /// anteriores a v1.3 no lo tienen (null): en esa epoca se capturaba el
-  /// % directamente.
   final int? frutosMuestra;
-
-  /// v1.4 (Excel de la clienta, hoja PROCESO): rancho del muestreo y
-  /// porcentaje de proceso a partir de cajas y taras. Los registros
-  /// anteriores a v1.4 tienen rancho vacio y cajas/taras/pct null.
   final String rancho;
   final int? cajas;
   final int? taras;
-  final double? pctProceso; // 0..100
-  final Map<String, double> defectos; // nombre -> %
+  final double? pctProceso;
+
+  // Datos adicionales solicitados para Fruta proceso. Se guardan aparte
+  // de los defectos y no intervienen en las fórmulas originales.
+  final String presentacion;
+  final String cuadrilla;
+  final String muestreados;
+  final double? peso;
+  final int frutosLarva;
+  final int frutaBuena;
+  final double? pctEmpacableManual;
+
+  final Map<String, double> defectos; // nombre -> % (solo defectos)
   final Map<String, double> porArea;
   final double totalDefectos;
   final double potencialEmpacable;
@@ -215,6 +218,13 @@ class MuestreoProceso {
     this.cajas,
     this.taras,
     this.pctProceso,
+    this.presentacion = '6 oz',
+    this.cuadrilla = '',
+    this.muestreados = '',
+    this.peso,
+    this.frutosLarva = 0,
+    this.frutaBuena = 0,
+    this.pctEmpacableManual,
     required this.defectos,
     required this.porArea,
     required this.totalDefectos,
@@ -232,7 +242,19 @@ class MuestreoProceso {
         'cajas': cajas,
         'taras': taras,
         'pct_proceso': pctProceso,
-        'defectos_json': jsonEncode(defectos),
+        'presentacion': presentacion,
+        'cuadrilla': cuadrilla,
+        'muestreados': muestreados,
+        'peso': peso,
+        'frutos_larva': frutosLarva,
+        'pct_empacable_manual': pctEmpacableManual,
+        // La fruta buena se conserva como dato independiente dentro del
+        // JSON legado; calcularProceso solo recorre las llaves del catálogo
+        // de defectos, por lo que este dato no altera ningún porcentaje.
+        'defectos_json': jsonEncode({
+          ...defectos,
+          '__fruta_buena_conteo': frutaBuena,
+        }),
         'area_agronomia': porArea['Agronomia'] ?? 0,
         'area_poscosecha': porArea['Poscosecha'] ?? 0,
         'area_cosecha': porArea['Cosecha'] ?? 0,
@@ -244,28 +266,45 @@ class MuestreoProceso {
         'sync_status': syncStatus,
       };
 
-  factory MuestreoProceso.fromMap(Map<String, Object?> m) => MuestreoProceso(
-        id: m['id'] as int?,
-        uuid: m['uuid'] as String,
-        userId: m['user_id'] as int,
-        cultivo: m['cultivo'] as String,
-        frutosMuestra: m['frutos_muestra'] as int?,
-        rancho: (m['rancho'] as String?) ?? '',
-        cajas: m['cajas'] as int?,
-        taras: m['taras'] as int?,
-        pctProceso: (m['pct_proceso'] as num?)?.toDouble(),
-        defectos: (jsonDecode(m['defectos_json'] as String) as Map)
-            .map((k, v) => MapEntry(k as String, (v as num).toDouble())),
-        porArea: {
-          'Agronomia': (m['area_agronomia'] as num).toDouble(),
-          'Poscosecha': (m['area_poscosecha'] as num).toDouble(),
-          'Cosecha': (m['area_cosecha'] as num).toDouble(),
-          'Actividades': (m['area_actividades'] as num).toDouble(),
-          'Inocuidad': (m['area_inocuidad'] as num).toDouble(),
-        },
-        totalDefectos: (m['total_defectos'] as num).toDouble(),
-        potencialEmpacable: (m['potencial_empacable'] as num).toDouble(),
-        fecha: DateTime.parse(m['fecha'] as String),
-        syncStatus: m['sync_status'] as String,
-      );
+  factory MuestreoProceso.fromMap(Map<String, Object?> m) {
+    final rawJson = m['defectos_json'];
+    final decoded = rawJson is String ? jsonDecode(rawJson) : rawJson;
+    final defectosRaw = Map<String, dynamic>.from(decoded as Map);
+    final frutaBuena =
+        (defectosRaw.remove('__fruta_buena_conteo') as num?)?.toInt() ?? 0;
+
+    return MuestreoProceso(
+      id: m['id'] as int?,
+      uuid: m['uuid'] as String,
+      userId: m['user_id'] as int,
+      cultivo: m['cultivo'] as String,
+      frutosMuestra: m['frutos_muestra'] as int?,
+      rancho: (m['rancho'] as String?) ?? '',
+      cajas: m['cajas'] as int?,
+      taras: m['taras'] as int?,
+      pctProceso: (m['pct_proceso'] as num?)?.toDouble(),
+      presentacion: (m['presentacion'] as String?) ?? '6 oz',
+      cuadrilla: (m['cuadrilla'] as String?) ?? '',
+      muestreados: (m['muestreados'] as String?) ?? '',
+      peso: (m['peso'] as num?)?.toDouble(),
+      frutosLarva: (m['frutos_larva'] as num?)?.toInt() ?? 0,
+      frutaBuena: frutaBuena,
+      pctEmpacableManual:
+          (m['pct_empacable_manual'] as num?)?.toDouble(),
+      defectos: defectosRaw.map(
+        (k, v) => MapEntry(k, (v as num).toDouble()),
+      ),
+      porArea: {
+        'Agronomia': (m['area_agronomia'] as num).toDouble(),
+        'Poscosecha': (m['area_poscosecha'] as num).toDouble(),
+        'Cosecha': (m['area_cosecha'] as num).toDouble(),
+        'Actividades': (m['area_actividades'] as num).toDouble(),
+        'Inocuidad': (m['area_inocuidad'] as num).toDouble(),
+      },
+      totalDefectos: (m['total_defectos'] as num).toDouble(),
+      potencialEmpacable: (m['potencial_empacable'] as num).toDouble(),
+      fecha: DateTime.parse(m['fecha'] as String),
+      syncStatus: (m['sync_status'] as String?) ?? 'pendiente',
+    );
+  }
 }
