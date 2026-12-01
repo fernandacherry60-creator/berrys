@@ -18,7 +18,7 @@ class AppDatabase {
     final dir = await getDatabasesPath();
     return openDatabase(
       join(dir, 'calidad_berries.db'),
-      version: 4,
+      version: 5,
       onConfigure: (d) => d.execute('PRAGMA foreign_keys = ON'),
       onCreate: _createSchema,
       onUpgrade: _upgrade,
@@ -115,6 +115,12 @@ class AppDatabase {
         cajas INTEGER,
         taras INTEGER,
         pct_proceso REAL,
+        presentacion TEXT NOT NULL DEFAULT '6 oz',
+        cuadrilla TEXT NOT NULL DEFAULT '',
+        muestreados TEXT NOT NULL DEFAULT '',
+        peso REAL,
+        frutos_larva INTEGER NOT NULL DEFAULT 0,
+        pct_empacable_manual REAL,
         defectos_json TEXT NOT NULL,
         area_agronomia REAL NOT NULL,
         area_poscosecha REAL NOT NULL,
@@ -179,6 +185,20 @@ class AppDatabase {
     if (oldV < 4) {
       await d.execute(
           'ALTER TABLE users ADD COLUMN must_change_password INTEGER NOT NULL DEFAULT 0');
+    }
+    if (oldV < 5) {
+      await d.execute(
+          "ALTER TABLE muestreos_proceso ADD COLUMN presentacion TEXT NOT NULL DEFAULT '6 oz'");
+      await d.execute(
+          "ALTER TABLE muestreos_proceso ADD COLUMN cuadrilla TEXT NOT NULL DEFAULT ''");
+      await d.execute(
+          "ALTER TABLE muestreos_proceso ADD COLUMN muestreados TEXT NOT NULL DEFAULT ''");
+      await d.execute(
+          'ALTER TABLE muestreos_proceso ADD COLUMN peso REAL');
+      await d.execute(
+          'ALTER TABLE muestreos_proceso ADD COLUMN frutos_larva INTEGER NOT NULL DEFAULT 0');
+      await d.execute(
+          'ALTER TABLE muestreos_proceso ADD COLUMN pct_empacable_manual REAL');
     }
   }
 
