@@ -420,7 +420,7 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
                         controller: _peso,
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
                         inputFormatters: [
-                          FilteringTextInputFormatter.allow(RegExp(r'[\\d.]')),
+                          FilteringTextInputFormatter.allow(RegExp(r'[\d.]')),
                         ],
                         decoration: const InputDecoration(labelText: 'Peso (g)'),
                         onChanged: (_) => setState(() {}),
@@ -562,7 +562,7 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
                           controller: _pctEmpacableManual,
                           keyboardType: const TextInputType.numberWithOptions(decimal: true),
                           inputFormatters: [
-                            FilteringTextInputFormatter.allow(RegExp(r'[\\d.]')),
+                            FilteringTextInputFormatter.allow(RegExp(r'[\d.]')),
                           ],
                           decoration: const InputDecoration(
                             labelText: 'Potencial empacable manual (%)',
