@@ -82,7 +82,7 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
   int get _frutosLarva => int.tryParse(_larvas.text) ?? 0;
   int get _nFrutaBuena => int.tryParse(_frutaBuena.text) ?? 0;
   double? get _pesoGramos => double.tryParse(_peso.text);
-  double? get _pctEmpacableManual => double.tryParse(_pctEmpacableManual.text);
+  double? get _pctManualValor => double.tryParse(_pctEmpacableManual.text);
 
   ResultadoPctProceso get _pctProceso =>
       calcularPctProceso(cajas: _nCajas, taras: _nTaras);
@@ -125,7 +125,7 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
       _aviso('Indica una cantidad válida de frutos con larvas');
       return;
     }
-    final manual = _pctEmpacableManual;
+    final manual = _pctManualValor;
     if (manual != null && (manual < 0 || manual > 100)) {
       _aviso('El porcentaje empacable manual debe estar entre 0 y 100');
       return;
@@ -151,7 +151,7 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
           peso: _pesoGramos,
           frutosLarva: _frutosLarva,
           frutaBuena: _nFrutaBuena,
-          pctEmpacableManual: _pctEmpacableManual,
+          pctEmpacableManual: _pctManualValor,
           conteos: Map.of(_conteos)..removeWhere((_, v) => v == 0),
           pct: _pct,
           resultado: r,
