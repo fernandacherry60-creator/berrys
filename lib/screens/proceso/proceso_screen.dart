@@ -61,6 +61,7 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
   List<String> _ranchos = [];
   String? _rancho;
   bool _guardando = false;
+  int _paso = 0;
   final DateTime _fecha = DateTime.now();
 
   @override
@@ -214,7 +215,9 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
     final pct = _pct;
     final pctP = _pctProceso;
     return Scaffold(
-      appBar: AppBar(title: Text('Fruta proceso - ${widget.cultivo}')),
+      appBar: AppBar(
+        title: Text(['Captura de datos', 'Formato de muestreo', 'Resultados'][_paso]),
+      ),
       body: Column(
         children: [
           const BannerConexion(),
@@ -222,6 +225,19 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
               children: [
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text('Paso ${_paso + 1} de 3',
+                          style: const TextStyle(fontWeight: FontWeight.w700)),
+                      const SizedBox(height: 6),
+                      LinearProgressIndicator(value: (_paso + 1) / 3),
+                    ],
+                  ),
+                ),
+                if (_paso == 0) ...[
                 const TituloSeccion('Datos del muestreo'),
                 Row(
                   children: [
@@ -445,6 +461,9 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
                   decoration: const InputDecoration(labelText: 'Fruta buena'),
                 ),
                 const SizedBox(height: 14),
+                ],
+                if (_paso == 1) ...[
+                const TituloSeccion('Formato de muestreo'),
                 // v1.4: defectos agrupados por area de enfoque, como la
                 // columna izquierda de la hoja de la clienta.
                 for (final area in kAreasActivas) ...[
@@ -481,6 +500,21 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
                         ),
                       ),
                 ],
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _pctEmpacableManual,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r'[\d.]')),
+                  ],
+                  decoration: const InputDecoration(
+                    labelText: 'Porcentaje empacable manual (%)',
+                    helperText: 'Se guarda como referencia; no sustituye el cálculo original.',
+                  ),
+                ),
+                ],
+                if (_paso == 2) ...[
+                const TituloSeccion('Resultados'),
                 // v1.5: las areas van AL FINAL y sin barras. Total de
                 // defectos y potencial empacable si conservan semaforo:
                 // esos si son metricas que la clienta evalua.
@@ -557,34 +591,39 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
                                 fontSize: 11.5, color: AppColors.inkSoft),
                           ),
                         ),
-                        const SizedBox(height: 10),
-                        TextFormField(
-                          controller: _pctEmpacableManual,
-                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          inputFormatters: [
-                            FilteringTextInputFormatter.allow(RegExp(r'[\d.]')),
-                          ],
-                          decoration: const InputDecoration(
-                            labelText: 'Potencial empacable manual (%)',
-                            helperText: 'Dato de referencia; no sustituye el cálculo original.',
-                          ),
-                        ),
                       ],
                     ),
                   ),
                 ),
-                const SizedBox(height: 20),
-                ElevatedButton(
-                  onPressed: _guardando ? null : _guardar,
-                  child: _guardando
-                      ? const SizedBox(
-                          width: 22,
-                          height: 22,
-                          child: CircularProgressIndicator(
-                              strokeWidth: 2.5, color: Colors.white))
-                      : const Text('Revisar y guardar'),
-                ),
+                ],
                 const SizedBox(height: 16),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+            child: Row(
+              children: [
+                if (_paso > 0)
+                  OutlinedButton.icon(
+                    onPressed: _guardando ? null : () => setState(() => _paso--),
+                    icon: const Icon(Icons.arrow_back),
+                    label: const Text('Anterior'),
+                  ),
+                const Spacer(),
+                ElevatedButton.icon(
+                  onPressed: _guardando
+                      ? null
+                      : () {
+                          if (_paso < 2) {
+                            setState(() => _paso++);
+                          } else {
+                            _guardar();
+                          }
+                        },
+                  icon: Icon(_paso == 2 ? Icons.save : Icons.arrow_forward),
+                  label: Text(_paso == 2 ? 'Revisar y guardar' : 'Continuar'),
+                ),
               ],
             ),
           ),
