@@ -109,6 +109,15 @@ void main() {
       expect(r.disposicion, 'PASO');
     });
 
+    test('una sola excreta de pájaro provoca rechazo automático', () {
+      final r = calcularScoreAnden(
+        conteos: const {'Excreta de pajaro': 1},
+        totalFrutos: 100,
+      );
+      expect(r.disposicion, 'RECHAZO');
+      expect(r.motivo, 'Excreta de pájaro: rechazo automático');
+    });
+
     test('1 fruto con larva es reempaque, 2 son rechazo', () {
       final uno = calcularScoreAnden(
           conteos: const {}, totalFrutos: 100, frutosLarva: 1);
@@ -181,6 +190,12 @@ void main() {
         for (final llave in kDefectosPotencialEmpacable) llave: 2.5,
       });
       expect(r.potencialEmpacable, closeTo(10.0, 0.001));
+    });
+
+    test('los nuevos defectos solicitados están en sus áreas', () {
+      expect(kDefectosProceso.any((d) => d.nombre == 'Botrytis' && d.area == 'Agronomia'), isTrue);
+      expect(kDefectosProceso.any((d) => d.nombre == 'Excreta de pajaro' && d.area == 'Inocuidad'), isTrue);
+      expect(kDefectosProceso.any((d) => d.nombre == 'Deshidratada' && d.area == 'Actividades'), isTrue);
     });
 
     test('las llaves de la lista existen en el catalogo de proceso', () {
