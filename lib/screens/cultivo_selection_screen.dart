@@ -5,18 +5,19 @@ import 'login_screen.dart';
 
 /// Primera pantalla solicitada por la clienta: selección de cultivo.
 /// Solo Frambuesa está habilitada en esta versión.
-class CultivoSelectionScreen extends StatelessWidget {
+class CultivoSelectionScreen extends StatefulWidget {
   const CultivoSelectionScreen({super.key});
 
-  void _entrar(BuildContext context) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => const LoginScreen()),
-    );
-  }
+  @override
+  State<CultivoSelectionScreen> createState() => _CultivoSelectionScreenState();
+}
+
+class _CultivoSelectionScreenState extends State<CultivoSelectionScreen> {
+  bool _frambuesaSeleccionada = false;
 
   @override
   Widget build(BuildContext context) {
+    if (_frambuesaSeleccionada) return const LoginScreen();
     final cultivos = <({String nombre, IconData icono, bool activo})>[
       (nombre: 'Frambuesa', icono: Icons.grain, activo: true),
       (nombre: 'Zarzamora', icono: Icons.bubble_chart, activo: false),
@@ -75,7 +76,7 @@ class CultivoSelectionScreen extends StatelessWidget {
                     child: Card(
                       clipBehavior: Clip.antiAlias,
                       child: InkWell(
-                        onTap: cultivo.activo ? () => _entrar(context) : null,
+                        onTap: cultivo.activo ? () => setState(() => _frambuesaSeleccionada = true) : null,
                         child: Padding(
                           padding: const EdgeInsets.all(14),
                           child: Column(
