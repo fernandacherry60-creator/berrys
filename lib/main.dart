@@ -6,7 +6,7 @@ import 'core/supabase_config.dart';
 import 'core/theme.dart';
 import 'screens/cambiar_password_screen.dart';
 import 'screens/home_screen.dart';
-import 'screens/login_screen.dart';
+import 'screens/cultivo_selection_screen.dart';
 import 'services/auth_service.dart';
 import 'services/sync_service.dart';
 
@@ -38,7 +38,7 @@ class CalidadBerriesApp extends StatelessWidget {
         theme: buildTheme(),
         home: Consumer<AuthService>(
           builder: (_, a, __) {
-            if (!a.autenticado) return const LoginScreen();
+            if (!a.autenticado) return const CultivoSelectionScreen();
             if (a.requiereCambioPassword) {
               return const CambiarPasswordScreen();
             }
