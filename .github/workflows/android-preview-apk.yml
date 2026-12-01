@@ -25,6 +25,9 @@ jobs:
       - name: Instalar dependencias
         run: flutter pub get
 
+      - name: Generar icono oficial QUALYX para Android
+        run: dart run flutter_launcher_icons
+
       - name: Analizar Dart
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
 
