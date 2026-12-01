@@ -98,7 +98,7 @@ class MuestreoRepo {
   Future<String> exportarAndenCsv({int? userId}) async {
     final lista = await listarAnden(userId: userId);
     final sb = StringBuffer(
-        'fecha,cultivo,rancho,sector,variedad,presentacion,cuadrilla,licencia,'
+        'fecha,cultivo,rancho,sector,variedad,presentacion,cuadrilla,'
         'evaluador,embaladora,'
         'cajas_recibidas,canastos_muestrados,frutos_totales,brix,peso,'
         'frutos_larva,pct_condicion,pct_apariencia,puntos_condicion,'
@@ -113,7 +113,6 @@ class MuestreoRepo {
         _csv(m.variedad),
         _csv(m.presentacion),
         _csv(m.cuadrilla),
-        _csv(m.licencia),
         _csv(m.evaluador),
         _csv(m.embaladora),
         m.cajasRecibidas,
