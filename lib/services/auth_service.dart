@@ -369,6 +369,66 @@ class AuthService extends ChangeNotifier {
     return 'Temp-$cuerpo';
   }
 
+  /// Crea una cuenta real de trabajador en Supabase Auth desde el panel admin.
+  /// La clave administrativa permanece exclusivamente en Edge Function.
+  Future<String?> crearTrabajador({
+    required String nombre,
+    required String email,
+    required String password,
+    required String puesto,
+  }) async {
+    if (!(_usuario?.esAdmin ?? false)) return 'Solo la administradora puede crear trabajadores';
+    final e = email.trim().toLowerCase();
+    if (nombre.trim().length < 2) return 'Escribe el nombre del trabajador';
+    if (!_emailValido(e)) return 'El correo no es valido';
+    if (password.length < 8) return 'La contrasena debe tener al menos 8 caracteres';
+    if (puesto.trim().length < 2) return 'Escribe el puesto del trabajador';
+
+    final d = await AppDatabase.instance.db;
+    final existing = await d.query('users', where: 'email = ?', whereArgs: [e], limit: 1);
+    if (existing.isNotEmpty) return 'Ya existe una cuenta local con ese correo';
+
+    try {
+      final response = await Supabase.instance.client.functions.invoke(
+        'cb-create-worker',
+        body: {
+          'email': e,
+          'password': password,
+          'name': nombre.trim(),
+          'puesto': puesto.trim(),
+        },
+      );
+      if (response.status < 200 || response.status >= 300) {
+        final data = response.data;
+        return data is Map && data['error'] != null
+            ? data['error'].toString()
+            : 'No se pudo crear la cuenta remota';
+      }
+      final data = response.data;
+      if (data is Map && data['error'] != null) return data['error'].toString();
+    } on FunctionException catch (e) {
+      final details = e.details;
+      if (details is Map && details['error'] != null) return details['error'].toString();
+      return e.reasonPhrase ?? 'No se pudo conectar con Supabase';
+    } catch (_) {
+      return 'No se pudo conectar con Supabase. Verifica internet e intenta de nuevo.';
+    }
+
+    final salt = _nuevaSal();
+    await d.insert('users', {
+      'email': e,
+      'display_name': nombre.trim(),
+      'puesto': puesto.trim(),
+      'password_hash': _hash(password, salt),
+      'salt': salt,
+      'role': 'usuario',
+      'active': 1,
+      'must_change_password': 0,
+      'created_at': DateTime.now().toIso8601String(),
+    });
+    return null;
+  }
+
   // ---- codigos de ingreso (solo admin) ----
 
   Future<String?> generarCodigo(String role) async {
