@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/constants.dart';
 import '../../core/theme.dart';
 import '../../data/repositories.dart';
+import '../../services/auth_service.dart';
 import '../../widgets/common.dart';
 import 'anden_defects_screen.dart';
 
@@ -30,25 +33,60 @@ class _AndenFormScreenState extends State<AndenFormScreen> {
   String? _presentacion;
   final _sector = TextEditingController();
   final _cuadrilla = TextEditingController();
+  int _userId = 0;
+  bool _hayDatosPrevios = false;
+
+  String _key(String campo) => 'anden_last_${widget.cultivo}_${_userId}_$campo';
 
   @override
   void initState() {
     super.initState();
+    _userId = context.read<AuthService>().usuario?.id ?? 0;
     _cargar();
   }
 
   Future<void> _cargar() async {
     final ranchos = await _repo.ranchos();
     final variedades = await _repo.variedades(widget.cultivo);
+    final prefs = await SharedPreferences.getInstance();
+    final ranchoPrevio = prefs.getString(_key('rancho'));
+    final sectorPrevio = prefs.getString(_key('sector'));
+    final variedadPrevia = prefs.getString(_key('variedad'));
+    final presentacionPrevia = prefs.getString(_key('presentacion'));
+    final cuadrillaPrevia = prefs.getString(_key('cuadrilla'));
     if (!mounted) return;
     setState(() {
       _ranchos = ranchos;
       _variedades = variedades;
+      if (ranchoPrevio != null && ranchos.contains(ranchoPrevio)) {
+        _rancho = ranchoPrevio;
+      }
+      if (variedadPrevia != null && variedades.contains(variedadPrevia)) {
+        _variedad = variedadPrevia;
+      }
+      if (presentacionPrevia != null &&
+          kPresentaciones.any((p) => p.nombre == presentacionPrevia)) {
+        _presentacion = presentacionPrevia;
+      }
+      _sector.text = sectorPrevio ?? '';
+      _cuadrilla.text = cuadrillaPrevia ?? '';
+      _hayDatosPrevios = ranchoPrevio != null ||
+          sectorPrevio != null ||
+          variedadPrevia != null ||
+          presentacionPrevia != null ||
+          cuadrillaPrevia != null;
     });
   }
 
-  void _continuar() {
+  Future<void> _continuar() async {
     if (!_form.currentState!.validate()) return;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_key('rancho'), _rancho!);
+    await prefs.setString(_key('sector'), _sector.text.trim());
+    await prefs.setString(_key('variedad'), _variedad!);
+    await prefs.setString(_key('presentacion'), _presentacion!);
+    await prefs.setString(_key('cuadrilla'), _cuadrilla.text.trim());
+    if (!mounted) return;
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -94,6 +132,19 @@ class _AndenFormScreenState extends State<AndenFormScreen> {
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
                 children: [
                   const TituloSeccion('Origen de la fruta'),
+                  if (_hayDatosPrevios)
+                    Container(
+                      margin: const EdgeInsets.only(bottom: 12),
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: AppColors.okBg,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Text(
+                        'Se cargaron los datos del último Andén. Puedes reutilizarlos o modificarlos antes de continuar.',
+                        style: TextStyle(color: AppColors.ok, fontWeight: FontWeight.w600),
+                      ),
+                    ),
                   DropdownButtonFormField<String>(
                     value: _rancho,
                     decoration: const InputDecoration(labelText: 'Rancho'),
