@@ -689,8 +689,3 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
     );
   }
 }
-        ],
-      ),
-    );
-  }
-}
