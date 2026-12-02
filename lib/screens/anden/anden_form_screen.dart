@@ -202,17 +202,24 @@ class _AndenFormScreenState extends State<AndenFormScreen> {
                         ? 'Escribe la cuadrilla'
                         : null,
                   ),
-                  const SizedBox(height: 28),
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(backgroundColor: color),
-                    onPressed: _continuar,
-                    child: const Text('Continuar al muestreo'),
-                  ),
+                  const SizedBox(height: 12),
                 ],
               ),
             ),
           ),
         ],
+      ),
+      bottomNavigationBar: SafeArea(
+        minimum: const EdgeInsets.fromLTRB(20, 10, 20, 14),
+        child: ElevatedButton.icon(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: color,
+            minimumSize: const Size.fromHeight(56),
+          ),
+          onPressed: _continuar,
+          icon: const Icon(Icons.arrow_forward),
+          label: const Text('Continuar al muestreo'),
+        ),
       ),
     );
   }
