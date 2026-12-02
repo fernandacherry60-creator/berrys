@@ -66,10 +66,8 @@ class ProcesoResumenScreen extends StatelessWidget {
       for (final d in kDefectosProceso)
         if ((conteos[d.nombre] ?? 0) > 0) d
     ];
-    final totalConteos =
-        conteos.values.fold<int>(0, (a, b) => a + b);
-    final colorCultivo =
-        AppColors.cultivo[cultivo] ?? AppColors.berry;
+    final totalConteos = conteos.values.fold<int>(0, (a, b) => a + b);
+    final colorCultivo = AppColors.cultivo[cultivo] ?? AppColors.berry;
     final pctP = pctProceso.pct;
 
     return Scaffold(
@@ -96,14 +94,10 @@ class ProcesoResumenScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                _FilaDato('Fecha',
-                    DateFormat('dd/MM/yyyy').format(fecha)),
+                _FilaDato('Fecha', DateFormat('dd/MM/yyyy').format(fecha)),
                 _FilaDato('Rancho', rancho.isEmpty ? '-' : rancho),
                 _FilaDato('Cajas', cajas == null ? '-' : '$cajas'),
                 _FilaDato('Taras', taras == null ? '-' : '$taras'),
-                _FilaDato('Presentación', presentacion),
-                if (cuadrilla.isNotEmpty) _FilaDato('Cuadrilla embaladora', cuadrilla),
-                if (peso != null) _FilaDato('Peso (g)', peso!.toStringAsFixed(1)),
                 _FilaDato('Frutos con larvas', '$frutosLarva'),
                 _FilaDato('Fruta buena', '$frutaBuena'),
                 Container(
@@ -112,20 +106,17 @@ class ProcesoResumenScreen extends StatelessWidget {
                       : (pctProceso.excede
                           ? AppColors.dangerBg
                           : AppColors.okBg),
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 12, vertical: 9),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                   child: Row(
                     children: [
                       const Expanded(
                         child: Text('PORCENTAJE DE PROCESO',
                             style: TextStyle(
-                                fontWeight: FontWeight.w800,
-                                fontSize: 13)),
+                                fontWeight: FontWeight.w800, fontSize: 13)),
                       ),
                       Text(
-                        pctP == null
-                            ? '-'
-                            : '${pctP.toStringAsFixed(1)}%',
+                        pctP == null ? '-' : '${pctP.toStringAsFixed(1)}%',
                         style: TextStyle(
                           fontWeight: FontWeight.w800,
                           fontSize: 15,
@@ -143,15 +134,14 @@ class ProcesoResumenScreen extends StatelessWidget {
                 // ---- Tabla de defectos encontrados ----
                 Container(
                   color: const Color(0xFFEDE9E0),
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 12, vertical: 7),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                   child: const Row(
                     children: [
                       Expanded(
                           child: Text('DEFECTOS',
                               style: TextStyle(
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 13))),
+                                  fontWeight: FontWeight.w800, fontSize: 13))),
                       SizedBox(
                           width: 74,
                           child: Text('Cantidad',
@@ -179,12 +169,12 @@ class ProcesoResumenScreen extends StatelessWidget {
                   ),
                 for (final d in encontrados)
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 6),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: const BoxDecoration(
                         border: Border(
-                            bottom: BorderSide(
-                                color: AppColors.line, width: 0.6))),
+                            bottom:
+                                BorderSide(color: AppColors.line, width: 0.6))),
                     child: Row(
                       children: [
                         Expanded(
@@ -213,30 +203,27 @@ class ProcesoResumenScreen extends StatelessWidget {
                 // ---- Fila de totales, como en la hoja de la clienta ----
                 Container(
                   color: const Color(0xFFE4DFD6),
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 12, vertical: 8),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   child: Row(
                     children: [
                       const Expanded(
                           child: Text('FRUTOS TOTALES',
                               style: TextStyle(
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 13))),
+                                  fontWeight: FontWeight.w800, fontSize: 13))),
                       SizedBox(
                           width: 74,
                           child: Text('$totalConteos de $frutosMuestra',
                               textAlign: TextAlign.right,
                               style: const TextStyle(
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 13))),
+                                  fontWeight: FontWeight.w800, fontSize: 13))),
                       SizedBox(
                           width: 62,
                           child: Text(
                               '${resultado.totalDefectos.toStringAsFixed(1)}%',
                               textAlign: TextAlign.right,
                               style: const TextStyle(
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 13))),
+                                  fontWeight: FontWeight.w800, fontSize: 13))),
                     ],
                   ),
                 ),
@@ -331,8 +318,8 @@ class _FilaDato extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       decoration: const BoxDecoration(
-          border: Border(
-              bottom: BorderSide(color: AppColors.line, width: 0.6))),
+          border:
+              Border(bottom: BorderSide(color: AppColors.line, width: 0.6))),
       child: Row(
         children: [
           Expanded(
@@ -342,8 +329,8 @@ class _FilaDato extends StatelessWidget {
                       fontSize: 13,
                       color: AppColors.inkSoft))),
           Text(valor,
-              style: const TextStyle(
-                  fontWeight: FontWeight.w700, fontSize: 13.5)),
+              style:
+                  const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5)),
         ],
       ),
     );

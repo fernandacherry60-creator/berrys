@@ -11,6 +11,7 @@ import 'calculadora_screen.dart';
 import 'historial_screen.dart';
 import 'proceso/proceso_screen.dart';
 import 'pesos_clamshell_screen.dart';
+import 'ayuda_visual_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -59,8 +60,8 @@ class HomeScreen extends StatelessWidget {
                     FilledButton(
                         style: FilledButton.styleFrom(
                             minimumSize: const Size(0, 44),
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 20)),
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 20)),
                         onPressed: () => Navigator.pop(ctx, true),
                         child: const Text('Salir')),
                   ],
@@ -132,6 +133,19 @@ class HomeScreen extends StatelessWidget {
                     ),
                   ),
                 ),
+                const SizedBox(height: 14),
+                _ModuloCard(
+                  icono: Icons.image_search_outlined,
+                  titulo: 'Ayuda visual',
+                  descripcion:
+                      'Consulta imágenes y referencias visuales de evaluación de calidad.',
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const AyudaVisualScreen(),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -139,7 +153,6 @@ class HomeScreen extends StatelessWidget {
       ),
     );
   }
-
 }
 
 class _ModuloCard extends StatelessWidget {

@@ -144,8 +144,7 @@ void main() {
         conteos: const {'Verde': 34}, // 3.4%
         totalFrutos: 1000,
       );
-      final verde =
-          r.detalle.firstWhere((d) => d.defecto.nombre == 'Verde');
+      final verde = r.detalle.firstWhere((d) => d.defecto.nombre == 'Verde');
       expect(verde.puntos, 12);
     });
 
@@ -193,9 +192,18 @@ void main() {
     });
 
     test('los nuevos defectos solicitados están en sus áreas', () {
-      expect(kDefectosProceso.any((d) => d.nombre == 'Botrytis' && d.area == 'Agronomia'), isTrue);
-      expect(kDefectosProceso.any((d) => d.nombre == 'Excreta de pajaro' && d.area == 'Inocuidad'), isTrue);
-      expect(kDefectosProceso.any((d) => d.nombre == 'Deshidratada' && d.area == 'Actividades'), isTrue);
+      expect(
+          kDefectosProceso
+              .any((d) => d.nombre == 'Botrytis' && d.area == 'Agronomia'),
+          isTrue);
+      expect(
+          kDefectosProceso.any(
+              (d) => d.nombre == 'Excreta de pajaro' && d.area == 'Inocuidad'),
+          isTrue);
+      expect(
+          kDefectosProceso.any(
+              (d) => d.nombre == 'Deshidratada' && d.area == 'Actividades'),
+          isTrue);
     });
 
     test('las llaves de la lista existen en el catalogo de proceso', () {
@@ -210,7 +218,9 @@ void main() {
       }
     });
 
-    test('el dato independiente de fruta buena no altera el cálculo de defectos', () {
+    test(
+        'el dato independiente de fruta buena no altera el cálculo de defectos',
+        () {
       final normal = calcularProceso(const {'Verde': 10.0});
       final conDatoAdicional = calcularProceso(const {
         'Verde': 10.0,
@@ -244,8 +254,8 @@ void main() {
     test('kilos y porcentaje segun la hoja de la clienta', () {
       final r = calcularPctProceso(cajas: 100, taras: 2);
       expect(r.kgCajas, closeTo(223.0, 0.01));
-      expect(r.kgTaras, closeTo(5.2, 0.01));
-      expect(r.pct, closeTo(2.28, 0.01));
+      expect(r.kgTaras, closeTo(6.0, 0.01));
+      expect(r.pct, closeTo(2.62, 0.01));
       expect(r.excede, isFalse);
     });
 

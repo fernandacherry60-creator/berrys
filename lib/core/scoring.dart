@@ -89,8 +89,7 @@ const String kDispReempaqueLegado = 'PRE-RECHAZO';
 /// a mano: es lo que evita que un cambio de llave vacie los conteos del
 /// dashboard y del Excel en silencio.
 bool esReempaque(String disposicion) =>
-    disposicion == kDispReempaqueInterno ||
-    disposicion == kDispReempaqueLegado;
+    disposicion == kDispReempaqueInterno || disposicion == kDispReempaqueLegado;
 
 /// Texto que ve el usuario para cada disposicion.
 String etiquetaDisposicion(String disposicion) =>
@@ -159,8 +158,8 @@ ResultadoScore calcularScoreAnden({
     final conteo = conteos[d.nombre] ?? 0;
     final pct = totalFrutos > 0 ? conteo / totalFrutos : 0.0;
     final puntos = _puntosDefecto(d, pct);
-    detalle.add(ResultadoDefecto(
-        defecto: d, conteo: conteo, pct: pct, puntos: puntos));
+    detalle.add(
+        ResultadoDefecto(defecto: d, conteo: conteo, pct: pct, puntos: puntos));
     if (d.categoria == 'condicion') {
       pctCond += pct;
     } else {
@@ -263,7 +262,7 @@ ResultadoProceso calcularProceso(Map<String, double> pctPorDefecto) {
 }
 
 /// Porcentaje de proceso (v1.4, hoja PROCESO del Excel de la clienta):
-/// cajas y taras se convierten a kilos (caja = 2.23 kg, tara = 2.6 kg)
+/// cajas y taras se convierten a kilos (caja = 2.23 kg, tara = 3.0 kg)
 /// y el % de proceso es kilos de taras sobre kilos totales.
 /// Semaforo de la clienta: verde si es 8% o menos, rojo arriba de 8%.
 class ResultadoPctProceso {

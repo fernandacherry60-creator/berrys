@@ -1,4 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 
 import '../../core/scoring.dart';
 import '../../core/theme.dart';
@@ -21,7 +27,25 @@ import '../../core/theme.dart';
 ///
 /// Al confirmar se regresa true y la pantalla anterior muestra el
 /// dialogo final de siempre ("la ultima pagina").
-class AndenResumenScreen extends StatelessWidget {
+class AndenResumenResultado {
+  final int frutosLarva;
+  final double? gradosBrix;
+  final double? peso;
+  final List<String> fotos;
+  final bool muestreoCerrado;
+  final String evaluador;
+
+  const AndenResumenResultado({
+    required this.frutosLarva,
+    required this.gradosBrix,
+    required this.peso,
+    required this.fotos,
+    required this.muestreoCerrado,
+    required this.evaluador,
+  });
+}
+
+class AndenResumenScreen extends StatefulWidget {
   final String cultivo;
   final String rancho;
   final String sector;
@@ -35,6 +59,11 @@ class AndenResumenScreen extends StatelessWidget {
   final int totalFrutos;
   final int frutosLarva;
   final ResultadoScore resultado;
+  final double? gradosBrix;
+  final double? peso;
+  final List<String> fotos;
+  final String evaluador;
+  final bool muestreoCerrado;
 
   const AndenResumenScreen({
     super.key,
@@ -48,7 +77,117 @@ class AndenResumenScreen extends StatelessWidget {
     required this.totalFrutos,
     required this.frutosLarva,
     required this.resultado,
+    this.gradosBrix,
+    this.peso,
+    this.fotos = const [],
+    this.evaluador = '',
+    this.muestreoCerrado = false,
   });
+
+  @override
+  State<AndenResumenScreen> createState() => _AndenResumenScreenState();
+}
+
+class _AndenResumenScreenState extends State<AndenResumenScreen> {
+  final _picker = ImagePicker();
+  final _larva = TextEditingController();
+  final _brix = TextEditingController();
+  final _peso = TextEditingController();
+  final _evaluador = TextEditingController();
+  final List<String> _fotos = [];
+  bool _muestreoCerrado = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _larva.text = '${widget.frutosLarva}';
+    _brix.text = widget.gradosBrix?.toString() ?? '';
+    _peso.text = widget.peso?.toString() ?? '';
+    _evaluador.text = widget.evaluador;
+    _fotos.addAll(widget.fotos);
+    _muestreoCerrado = widget.muestreoCerrado;
+  }
+
+  @override
+  void dispose() {
+    _larva.dispose();
+    _brix.dispose();
+    _peso.dispose();
+    _evaluador.dispose();
+    super.dispose();
+  }
+
+  Future<void> _agregarFoto(ImageSource origen) async {
+    final foto = await _picker.pickImage(
+        source: origen, maxWidth: 1600, imageQuality: 80);
+    if (foto == null) return;
+    final dir = await getApplicationDocumentsDirectory();
+    final fotosDir = Directory(p.join(dir.path, 'fotos'));
+    if (!fotosDir.existsSync()) fotosDir.createSync(recursive: true);
+    final destino = p.join(fotosDir.path,
+        'ev_${DateTime.now().millisecondsSinceEpoch}${p.extension(foto.path)}');
+    await File(foto.path).copy(destino);
+    if (!mounted) return;
+    setState(() => _fotos.add(destino));
+  }
+
+  void _menuFoto() {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_camera_outlined),
+              title: const Text('Tomar foto'),
+              onTap: () {
+                Navigator.pop(ctx);
+                _agregarFoto(ImageSource.camera);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: const Text('Elegir de la galería'),
+              onTap: () {
+                Navigator.pop(ctx);
+                _agregarFoto(ImageSource.gallery);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _guardar() {
+    final larvas = int.tryParse(_larva.text) ?? -1;
+    if (larvas < 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text('Indica una cantidad válida de frutos con larva')),
+      );
+      return;
+    }
+    if (_evaluador.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Escribe el nombre del evaluador')),
+      );
+      return;
+    }
+    Navigator.pop(
+      context,
+      AndenResumenResultado(
+        frutosLarva: larvas,
+        gradosBrix: double.tryParse(_brix.text),
+        peso: double.tryParse(_peso.text),
+        fotos: List.of(_fotos),
+        muestreoCerrado: _muestreoCerrado,
+        evaluador: _evaluador.text.trim(),
+      ),
+    );
+  }
 
   /// Un defecto aparece en la tabla si tiene tolerancia individual
   /// (los 9 de la tabla de la clienta) o si se conto al menos 1 fruto.
@@ -57,7 +196,16 @@ class AndenResumenScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final r = resultado;
+    final r = widget.resultado;
+    final cultivo = widget.cultivo;
+    final rancho = widget.rancho;
+    final sector = widget.sector;
+    final variedad = widget.variedad;
+    final presentacion = widget.presentacion;
+    final cuadrilla = widget.cuadrilla;
+    final embaladora = widget.embaladora;
+    final totalFrutos = widget.totalFrutos;
+    final frutosLarva = int.tryParse(_larva.text) ?? widget.frutosLarva;
     final condicion = r.detalle
         .where((d) => d.defecto.categoria == 'condicion' && _visible(d))
         .toList();
@@ -65,8 +213,7 @@ class AndenResumenScreen extends StatelessWidget {
         .where((d) => d.defecto.categoria == 'apariencia' && _visible(d))
         .toList();
 
-    final colorCultivo =
-        AppColors.cultivo[cultivo] ?? AppColors.berry;
+    final colorCultivo = AppColors.cultivo[cultivo] ?? AppColors.berry;
 
     // Veredictos por seccion, igual que en la hoja de la clienta.
     // El de apariencia sale del MISMO helper que usa el motor, para que
@@ -101,8 +248,8 @@ class AndenResumenScreen extends StatelessWidget {
                 ),
                 _FilaInfo('Rancho', rancho, 'Sector', sector),
                 _FilaInfo('Variedad', variedad, 'Cuadrilla', cuadrilla),
-                _FilaInfo('Presentación', presentacion, 'Conteo',
-                    '$totalFrutos'),
+                _FilaInfo(
+                    'Presentación', presentacion, 'Conteo', '$totalFrutos'),
                 if (embaladora.isNotEmpty)
                   _FilaInfo('Embaladora', embaladora, '', ''),
                 const Divider(height: 1),
@@ -127,6 +274,139 @@ class AndenResumenScreen extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(height: 12),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Muestreo en general',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextFormField(
+                          controller: _larva,
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly
+                          ],
+                          decoration: const InputDecoration(
+                              labelText: 'Frutos con larva'),
+                          onChanged: (_) => setState(() {}),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: TextFormField(
+                          controller: _brix,
+                          keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true),
+                          inputFormatters: [
+                            FilteringTextInputFormatter.allow(RegExp(r'[\d.]')),
+                          ],
+                          decoration:
+                              const InputDecoration(labelText: 'Grados Brix'),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _peso,
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(RegExp(r'[\d.]')),
+                    ],
+                    decoration: const InputDecoration(labelText: 'Peso (g)'),
+                  ),
+                  const SizedBox(height: 14),
+                  const Text(
+                    'Evidencia',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 8),
+                  if (_fotos.isNotEmpty)
+                    SizedBox(
+                      height: 92,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: _fotos.length,
+                        separatorBuilder: (_, __) => const SizedBox(width: 8),
+                        itemBuilder: (_, i) => Stack(
+                          children: [
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(10),
+                              child: Image.file(
+                                File(_fotos[i]),
+                                width: 92,
+                                height: 92,
+                                fit: BoxFit.cover,
+                              ),
+                            ),
+                            Positioned(
+                              top: 2,
+                              right: 2,
+                              child: InkWell(
+                                onTap: () => setState(() {
+                                  File(_fotos[i]).delete().ignore();
+                                  _fotos.removeAt(i);
+                                }),
+                                child: Container(
+                                  decoration: const BoxDecoration(
+                                    color: Colors.black54,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  padding: const EdgeInsets.all(4),
+                                  child: const Icon(Icons.close,
+                                      size: 16, color: Colors.white),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    onPressed: _menuFoto,
+                    icon: const Icon(Icons.add_a_photo_outlined),
+                    label: const Text('Agregar foto'),
+                  ),
+                  const SizedBox(height: 14),
+                  const Text(
+                    'Cierre de muestreo',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Muestreo cerrado'),
+                    value: _muestreoCerrado,
+                    onChanged: (v) => setState(() => _muestreoCerrado = v),
+                  ),
+                  const Text(
+                    'Evaluador',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 8),
+                  TextFormField(
+                    controller: _evaluador,
+                    textCapitalization: TextCapitalization.words,
+                    decoration: const InputDecoration(
+                      labelText: 'Nombre del evaluador',
+                      helperText:
+                          'Se precarga con tu usuario; puedes corregirlo',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
           if (frutosLarva > 0)
             Padding(
               padding: const EdgeInsets.only(top: 10),
@@ -136,9 +416,7 @@ class AndenResumenScreen extends StatelessWidget {
                     : 'Larva en $frutosLarva frutos: RECHAZO automático',
                 style: TextStyle(
                   fontWeight: FontWeight.w800,
-                  color: frutosLarva == 1
-                      ? AppColors.warn
-                      : AppColors.danger,
+                  color: frutosLarva == 1 ? AppColors.warn : AppColors.danger,
                 ),
               ),
             ),
@@ -148,8 +426,7 @@ class AndenResumenScreen extends StatelessWidget {
             child: Text(
               'Apariencia: hasta 14.9% pasa, de 15% a 15.5% es reempaque '
               'y desde 15.6% es rechazo (regla del 25/ago).',
-              style: TextStyle(
-                  fontSize: 12, color: AppColors.inkSoft),
+              style: TextStyle(fontSize: 12, color: AppColors.inkSoft),
             ),
           ),
         ],
@@ -230,8 +507,8 @@ class AndenResumenScreen extends StatelessWidget {
                   const SizedBox(width: 10),
                   Expanded(
                     child: ElevatedButton(
-                      onPressed: () => Navigator.pop(context, true),
-                      child: const Text('Continuar'),
+                      onPressed: _guardar,
+                      child: const Text('Guardar'),
                     ),
                   ),
                 ],
@@ -259,8 +536,7 @@ class _FilaInfo extends StatelessWidget {
   Widget build(BuildContext context) {
     Widget celda(String e, String v) => Expanded(
           child: Padding(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
             child: Text.rich(
               TextSpan(children: [
                 TextSpan(
@@ -300,8 +576,8 @@ class _EncabezadoTabla extends StatelessWidget {
         children: [
           Expanded(
             child: Text(titulo,
-                style: const TextStyle(
-                    fontWeight: FontWeight.w800, fontSize: 13)),
+                style:
+                    const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
           ),
           const SizedBox(
               width: 52,
@@ -343,16 +619,15 @@ class _FilaDefecto extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: const BoxDecoration(
-          border: Border(
-              bottom: BorderSide(color: AppColors.line, width: 0.6))),
+          border:
+              Border(bottom: BorderSide(color: AppColors.line, width: 0.6))),
       child: Row(
         children: [
           Expanded(
             child: Text(r.defecto.etiqueta,
                 style: TextStyle(
                     fontSize: 13.5,
-                    fontWeight:
-                        activo ? FontWeight.w700 : FontWeight.w500)),
+                    fontWeight: activo ? FontWeight.w700 : FontWeight.w500)),
           ),
           SizedBox(
             width: 52,
@@ -361,8 +636,7 @@ class _FilaDefecto extends StatelessWidget {
                   ? '-'
                   : (r.defecto.tolerancia! * 100).toStringAsFixed(1),
               textAlign: TextAlign.right,
-              style: const TextStyle(
-                  fontSize: 13, color: AppColors.inkSoft),
+              style: const TextStyle(fontSize: 13, color: AppColors.inkSoft),
             ),
           ),
           SizedBox(
@@ -371,8 +645,7 @@ class _FilaDefecto extends StatelessWidget {
                 textAlign: TextAlign.right,
                 style: TextStyle(
                     fontSize: 13.5,
-                    fontWeight:
-                        activo ? FontWeight.w800 : FontWeight.w500)),
+                    fontWeight: activo ? FontWeight.w800 : FontWeight.w500)),
           ),
           SizedBox(
             width: 56,
@@ -380,8 +653,7 @@ class _FilaDefecto extends StatelessWidget {
                 textAlign: TextAlign.right,
                 style: TextStyle(
                     fontSize: 13.5,
-                    fontWeight:
-                        activo ? FontWeight.w800 : FontWeight.w500)),
+                    fontWeight: activo ? FontWeight.w800 : FontWeight.w500)),
           ),
         ],
       ),
@@ -413,8 +685,8 @@ class _FilaVeredicto extends StatelessWidget {
         children: [
           Expanded(
             child: Text(etiqueta,
-                style: const TextStyle(
-                    fontWeight: FontWeight.w800, fontSize: 13)),
+                style:
+                    const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
           ),
           SizedBox(
             width: 68,
@@ -434,9 +706,7 @@ class _FilaVeredicto extends StatelessWidget {
             ),
             child: Text(veredicto,
                 style: TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 12.5,
-                    color: color)),
+                    fontWeight: FontWeight.w800, fontSize: 12.5, color: color)),
           ),
         ],
       ),

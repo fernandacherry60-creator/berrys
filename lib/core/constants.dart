@@ -75,8 +75,7 @@ const List<DefectoAnden> kDefectosAnden = [
   // Regla nueva solicitada: cualquier excreta de pájaro provoca rechazo.
   DefectoAnden('Excreta de pajaro', 'Excreta de pájaro', 'condicion'),
   // ---- Apariencia (suman; v1.4: 15% = reempaque, >15% = rechazo) ----
-  DefectoAnden('Verde', 'Verde', 'apariencia',
-      tolerancia: 0.15, puntosMax: 15),
+  DefectoAnden('Verde', 'Verde', 'apariencia', tolerancia: 0.15, puntosMax: 15),
   DefectoAnden('Quebrada', 'Quebrada', 'apariencia',
       tolerancia: 0.10, puntosMax: 15),
   DefectoAnden('Picada de pajaro', 'Picada de pájaro', 'apariencia'),
@@ -126,8 +125,8 @@ class Presentacion {
   final int pesoMaxG;
   final double pesoMinOz;
   final double pesoMaxOz;
-  const Presentacion(this.nombre, this.pesoMinG, this.pesoMaxG,
-      this.pesoMinOz, this.pesoMaxOz);
+  const Presentacion(this.nombre, this.pesoMinG, this.pesoMaxG, this.pesoMinOz,
+      this.pesoMaxOz);
 }
 
 const List<Presentacion> kPresentaciones = [
@@ -197,10 +196,10 @@ const Map<String, String> kEtiquetaArea = {
 
 /// Conversion de unidades a kilos para el porcentaje de proceso
 /// (hoja PROCESO del Excel de la clienta: D4 = cajas*2.23,
-/// D5 = taras*2.6). CONFIRMAR con la clienta si estos factores son
+/// D5 = taras*3.0). CONFIRMAR con la clienta si estos factores son
 /// fijos o dependen de la presentacion.
 const double kKgPorCaja = 2.23;
-const double kKgPorTara = 2.6;
+const double kKgPorTara = 3.0;
 
 /// Umbral del semaforo del porcentaje de proceso (nota del Excel:
 /// "MENOS AL 8% EN VERDE / MAYOR AL 8% EN ROJO").
@@ -267,8 +266,7 @@ const List<DefectoProceso> kDefectosProceso = [
   DefectoProceso('Mal formada', 'Malformada', 'Agronomia'),
   DefectoProceso('Extra chico', 'Extra chica', 'Agronomia'),
   DefectoProceso('Bicolor', 'Bicolor', 'Agronomia'),
-  DefectoProceso(
-      'Residuo de aplicacion', 'Residuo de aplicación', 'Agronomia'),
+  DefectoProceso('Residuo de aplicacion', 'Residuo de aplicación', 'Agronomia'),
   DefectoProceso('Dano por chinche', 'Daño de chinche', 'Agronomia'),
   DefectoProceso('Dano de trips', 'Daño de trips', 'Agronomia'),
   DefectoProceso('Pelicula blanca', 'Película blanca', 'Agronomia'),
