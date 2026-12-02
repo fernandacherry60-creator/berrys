@@ -2,6 +2,10 @@
 
 A new Flutter project.
 
+## Descargar APK
+
+[Descargar Calidad Berries v1.6.0](https://github.com/fernandacherry60-creator/berrys/releases/download/v1.6.0/calidad_berries-v1.6.0.apk)
+
 ## Getting Started
 
 This project is a starting point for a Flutter application.
