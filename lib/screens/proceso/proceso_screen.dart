@@ -643,19 +643,30 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
               ],
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-            child: Row(
-              children: [
-                if (_paso > 0)
-                  OutlinedButton.icon(
-                    onPressed:
-                        _guardando ? null : () => setState(() => _paso--),
+        ],
+      ),
+      bottomNavigationBar: SafeArea(
+        minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+        child: Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: AppColors.card,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.line),
+          ),
+          child: Row(
+            children: [
+              if (_paso > 0)
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: _guardando ? null : () => setState(() => _paso--),
                     icon: const Icon(Icons.arrow_back),
                     label: const Text('Anterior'),
                   ),
-                const Spacer(),
-                ElevatedButton.icon(
+                ),
+              if (_paso > 0) const SizedBox(width: 10),
+              Expanded(
+                child: ElevatedButton.icon(
                   onPressed: _guardando
                       ? null
                       : () {
@@ -670,9 +681,14 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
                   icon: Icon(_paso == 2 ? Icons.save : Icons.arrow_forward),
                   label: Text(_paso == 2 ? 'Revisar y guardar' : 'Continuar'),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
+        ),
+      ),
+    );
+  }
+}
         ],
       ),
     );
