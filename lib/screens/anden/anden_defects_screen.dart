@@ -143,13 +143,17 @@ class _AndenDefectsScreenState extends State<AndenDefectsScreen> {
     );
   }
 
-  /// Verificacion de peso previa a la inspeccion (tabla Grupo Ojo Zarco):
-  /// si el peso del clamshell es menor al minimo de su presentacion,
-  /// es RECHAZO por bajo peso sin importar los defectos.
-  bool get _bajoPeso {
+  /// Verificacion del peso del clamshell contra el rango de su
+  /// presentacion. Estar por debajo del minimo o por encima del maximo
+  /// genera REEMPAQUE por peso. Un RECHAZO provocado por otros defectos
+  /// siempre conserva prioridad.
+  bool get _pesoFueraDeRango {
     final pres = _presentacion;
     final peso = _pesoCapturado;
-    return pres != null && peso != null && peso > 0 && peso < pres.pesoMinG;
+    return pres != null &&
+        peso != null &&
+        peso > 0 &&
+        (peso < pres.pesoMinG || peso > pres.pesoMaxG);
   }
 
   ResultadoScore get _resultado {
@@ -158,20 +162,24 @@ class _AndenDefectsScreenState extends State<AndenDefectsScreen> {
       totalFrutos: _totalFrutos,
       frutosLarva: _frutosLarva,
     );
-    if (_bajoPeso) {
-      return ResultadoScore(
-        detalle: r.detalle,
-        pctCondicion: r.pctCondicion,
-        pctApariencia: r.pctApariencia,
-        puntosCondicion: r.puntosCondicion,
-        puntosApariencia: r.puntosApariencia,
-        puntosTotal: r.puntosTotal,
-        disposicion: 'RECHAZO',
-        motivo:
-            'Bajo peso (${_pesoCapturado!.toStringAsFixed(1)} g, mínimo ${_presentacion!.pesoMinG} g)',
-      );
-    }
-    return r;
+    if (!_pesoFueraDeRango || r.disposicion == 'RECHAZO') return r;
+
+    final pres = _presentacion!;
+    final peso = _pesoCapturado!;
+    final limite = peso < pres.pesoMinG
+        ? 'mínimo ${pres.pesoMinG} g'
+        : 'máximo ${pres.pesoMaxG} g';
+    return ResultadoScore(
+      detalle: r.detalle,
+      pctCondicion: r.pctCondicion,
+      pctApariencia: r.pctApariencia,
+      puntosCondicion: r.puntosCondicion,
+      puntosApariencia: r.puntosApariencia,
+      puntosTotal: r.puntosTotal,
+      disposicion: 'REEMPAQUE',
+      motivo:
+          'Peso fuera del rango: ${peso.toStringAsFixed(1)} g ($limite)',
+    );
   }
 
   @override
