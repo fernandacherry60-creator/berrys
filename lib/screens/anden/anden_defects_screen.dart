@@ -372,6 +372,7 @@ class _AndenDefectsScreenState extends State<AndenDefectsScreen> {
                   resultados: condicion,
                   conteos: _conteos,
                   onChanged: (n, v) => setState(() => _conteos[n] = v),
+                  dosColumnas: true,
                 ),
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
@@ -624,11 +625,14 @@ class _Categoria extends StatelessWidget {
   final List<ResultadoDefecto> resultados;
   final Map<String, int> conteos;
   final void Function(String nombre, int valor) onChanged;
+  final bool dosColumnas;
+
   const _Categoria({
     required this.titulo,
     required this.resultados,
     required this.conteos,
     required this.onChanged,
+    this.dosColumnas = false,
   });
 
   @override
@@ -637,36 +641,177 @@ class _Categoria extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         TituloSeccion(titulo),
-        for (final r in resultados) ...[
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ContadorDefecto(
-                  label: r.defecto.tolerancia != null
-                      ? '${r.defecto.etiqueta} (${(r.defecto.tolerancia! * 100).toStringAsFixed(1)}%)'
-                      : r.defecto.etiqueta,
-                  valor: conteos[r.defecto.nombre] ?? 0,
-                  onChanged: (v) => onChanged(r.defecto.nombre, v),
-                ),
-                if ((conteos[r.defecto.nombre] ?? 0) > 0)
-                  Padding(
-                    padding: const EdgeInsets.only(left: 4, top: 3),
-                    child: Text(
-                      '${(r.pct * 100).toStringAsFixed(1)}%'
-                      '${r.defecto.puntosMax > 0 ? ' - ${r.puntos} pts' : ''}',
-                      style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.inkSoft),
+        if (dosColumnas)
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final ancho = (constraints.maxWidth - 8) / 2;
+              return Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final r in resultados)
+                    SizedBox(
+                      width: ancho,
+                      child: _ContadorDefectoCompacto(
+                        resultado: r,
+                        valor: conteos[r.defecto.nombre] ?? 0,
+                        onChanged: (v) => onChanged(r.defecto.nombre, v),
+                      ),
                     ),
+                ],
+              );
+            },
+          )
+        else
+          for (final r in resultados)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ContadorDefecto(
+                    label: r.defecto.tolerancia != null
+                        ? '${r.defecto.etiqueta} (${(r.defecto.tolerancia! * 100).toStringAsFixed(1)}%)'
+                        : r.defecto.etiqueta,
+                    valor: conteos[r.defecto.nombre] ?? 0,
+                    onChanged: (v) => onChanged(r.defecto.nombre, v),
                   ),
-              ],
+                  if ((conteos[r.defecto.nombre] ?? 0) > 0)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 4, top: 3),
+                      child: Text(
+                        '${(r.pct * 100).toStringAsFixed(1)}%'
+                        '${r.defecto.puntosMax > 0 ? ' - ${r.puntos} pts' : ''}',
+                        style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.inkSoft),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+      ],
+    );
+  }
+}
+
+class _ContadorDefectoCompacto extends StatelessWidget {
+  final ResultadoDefecto resultado;
+  final int valor;
+  final ValueChanged<int> onChanged;
+
+  const _ContadorDefectoCompacto({
+    required this.resultado,
+    required this.valor,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final defecto = resultado.defecto;
+    final porcentaje = (resultado.pct * 100).toStringAsFixed(1);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      decoration: BoxDecoration(
+        color: valor > 0 ? AppColors.warnBg : AppColors.card,
+        border: Border.all(
+          color: valor > 0 ? AppColors.warn : AppColors.line,
+        ),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            defecto.etiqueta,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: valor > 0 ? FontWeight.w700 : FontWeight.w600,
             ),
           ),
+          const SizedBox(height: 2),
+          Text(
+            defecto.tolerancia != null
+                ? 'Límite ${(defecto.tolerancia! * 100).toStringAsFixed(1)}% · Resultado $porcentaje%'
+                : 'Resultado $porcentaje%',
+            maxLines: 2,
+            style: const TextStyle(
+              fontSize: 10,
+              color: AppColors.inkSoft,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _ControlCompacto(
+                icono: Icons.remove,
+                habilitado: valor > 0,
+                onTap: valor > 0 ? () => onChanged(valor - 1) : null,
+              ),
+              Text(
+                '$valor',
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              _ControlCompacto(
+                icono: Icons.add,
+                habilitado: true,
+                onTap: () => onChanged(valor + 1),
+              ),
+            ],
+          ),
+          if (defecto.puntosMax > 0 && valor > 0)
+            Text(
+              '${resultado.puntos} pts',
+              style: const TextStyle(
+                fontSize: 10,
+                color: AppColors.inkSoft,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
         ],
-      ],
+      ),
+    );
+  }
+}
+
+class _ControlCompacto extends StatelessWidget {
+  final IconData icono;
+  final bool habilitado;
+  final VoidCallback? onTap;
+
+  const _ControlCompacto({
+    required this.icono,
+    required this.habilitado,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        width: 30,
+        height: 30,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: habilitado ? AppColors.primary : AppColors.surface,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Icon(
+          icono,
+          size: 18,
+          color: habilitado ? AppColors.ink : AppColors.inkSoft,
+        ),
+      ),
     );
   }
 }
