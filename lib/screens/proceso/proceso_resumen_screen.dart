@@ -262,14 +262,15 @@ class ProcesoResumenScreen extends StatelessWidget {
                               fontSize: 11.5, color: AppColors.inkSoft),
                         ),
                       ),
-                      if (pctEmpacableManual != null)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 8),
-                          child: _FilaDato(
-                            'Potencial empacable manual (referencia)',
-                            '${pctEmpacableManual!.toStringAsFixed(1)}%',
-                          ),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: _FilaDato(
+                          'Potencial empacable manual',
+                          pctEmpacableManual == null
+                              ? 'Sin captura'
+                              : '${pctEmpacableManual!.toStringAsFixed(1)}%',
                         ),
+                      ),
                     ],
                   ),
                 ),
