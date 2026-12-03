@@ -94,41 +94,32 @@ class ProcesoResumenScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                _FilaDato('Fecha', DateFormat('dd/MM/yyyy').format(fecha)),
-                _FilaDato('Rancho', rancho.isEmpty ? '-' : rancho),
-                _FilaDato('Cajas', cajas == null ? '-' : '$cajas'),
-                _FilaDato('Taras', taras == null ? '-' : '$taras'),
-                _FilaDato('Frutos con larvas', '$frutosLarva'),
-                _FilaDato('Fruta buena', '$frutaBuena'),
-                Container(
-                  color: pctP == null
-                      ? AppColors.surface
-                      : (pctProceso.excede
-                          ? AppColors.dangerBg
-                          : AppColors.okBg),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-                  child: Row(
-                    children: [
-                      const Expanded(
-                        child: Text('PORCENTAJE DE PROCESO',
-                            style: TextStyle(
-                                fontWeight: FontWeight.w800, fontSize: 13)),
-                      ),
-                      Text(
-                        pctP == null ? '-' : '${pctP.toStringAsFixed(1)}%',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 15,
-                          color: pctP == null
-                              ? AppColors.inkSoft
-                              : (pctProceso.excede
-                                  ? AppColors.danger
-                                  : AppColors.ok),
-                        ),
-                      ),
-                    ],
-                  ),
+                _FilaDatoDoble(
+                  'Fecha',
+                  DateFormat('dd/MM/yyyy').format(fecha),
+                  'Rancho',
+                  rancho.isEmpty ? '-' : rancho,
+                ),
+                _FilaDatoDoble(
+                  'Cajas',
+                  cajas == null ? '-' : '$cajas',
+                  'Taras',
+                  taras == null ? '-' : '$taras',
+                ),
+                _FilaDatoDoble(
+                  'Frutos con larvas',
+                  '$frutosLarva',
+                  'Fruta buena',
+                  '$frutaBuena',
+                ),
+                _FilaDatoDoble(
+                  'Porcentaje de proceso',
+                  pctP == null ? '-' : '${pctP.toStringAsFixed(1)}%',
+                  'Defectos',
+                  '${resultado.totalDefectos.toStringAsFixed(1)}%',
+                  valorColorIzquierdo: pctP == null
+                      ? AppColors.inkSoft
+                      : (pctProceso.excede ? AppColors.danger : AppColors.ok),
                 ),
                 const Divider(height: 1),
                 // ---- Tabla de defectos encontrados ----
@@ -274,6 +265,72 @@ class ProcesoResumenScreen extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _FilaDatoDoble extends StatelessWidget {
+  final String etiquetaIzquierda;
+  final String valorIzquierda;
+  final String etiquetaDerecha;
+  final String valorDerecha;
+  final Color? valorColorIzquierdo;
+
+  const _FilaDatoDoble(
+    this.etiquetaIzquierda,
+    this.valorIzquierda,
+    this.etiquetaDerecha,
+    this.valorDerecha, {
+    this.valorColorIzquierdo,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    Widget dato(String etiqueta, String valor, {Color? color}) {
+      return Expanded(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  etiqueta,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 11,
+                    color: AppColors.inkSoft,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 5),
+              Flexible(
+                child: Text(
+                  valor,
+                  textAlign: TextAlign.right,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 12,
+                    color: color ?? AppColors.ink,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: AppColors.line, width: 0.6)),
+      ),
+      child: Row(
+        children: [
+          dato(etiquetaIzquierda, valorIzquierda, color: valorColorIzquierdo),
+          Container(width: 1, height: 28, color: AppColors.line),
+          dato(etiquetaDerecha, valorDerecha),
+        ],
       ),
     );
   }
