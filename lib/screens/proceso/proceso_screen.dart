@@ -588,30 +588,6 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 8),
-                          Row(
-                            children: [
-                              const Expanded(
-                                  child: Text('Potencial empacable',
-                                      style: TextStyle(
-                                          fontWeight: FontWeight.w800))),
-                              ChipSemaforo(
-                                texto:
-                                    '${r.potencialEmpacable.toStringAsFixed(1)} %',
-                                nivel: nivelPotencialEmpacable(
-                                    r.potencialEmpacable),
-                              ),
-                            ],
-                          ),
-                          const Padding(
-                            padding: EdgeInsets.only(top: 6),
-                            child: Text(
-                              'Verde + quebrada + malformada + extra chica. '
-                              'Verde hasta 15%, ámbar 15-20%, rojo 20% o más.',
-                              style: TextStyle(
-                                  fontSize: 11.5, color: AppColors.inkSoft),
-                            ),
-                          ),
                           const SizedBox(height: 12),
                           TextFormField(
                             controller: _pctEmpacableManual,
