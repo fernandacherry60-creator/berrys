@@ -222,6 +222,7 @@ class _AndenDefectsScreenState extends State<AndenDefectsScreen> {
           peso: double.tryParse(_peso.text),
           fotos: List.of(_fotos),
           evaluador: _evaluador.text.trim(),
+          muestreoCerrado: _muestreoCerrado,
         ),
       ),
     );
@@ -231,6 +232,7 @@ class _AndenDefectsScreenState extends State<AndenDefectsScreen> {
     _brix.text = revisado.gradosBrix?.toString() ?? '';
     _peso.text = revisado.peso?.toString() ?? '';
     _evaluador.text = revisado.evaluador;
+    _muestreoCerrado = revisado.muestreoCerrado;
     _fotos
       ..clear()
       ..addAll(revisado.fotos);
