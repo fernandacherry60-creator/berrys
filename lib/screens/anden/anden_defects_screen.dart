@@ -389,6 +389,7 @@ class _AndenDefectsScreenState extends State<AndenDefectsScreen> {
                   resultados: apariencia,
                   conteos: _conteos,
                   onChanged: (n, v) => setState(() => _conteos[n] = v),
+                  dosColumnas: true,
                 ),
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
