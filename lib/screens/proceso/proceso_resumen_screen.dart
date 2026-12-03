@@ -232,36 +232,6 @@ class ProcesoResumenScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        children: [
-                          const Expanded(
-                              child: Text('Potencial empacable',
-                                  style: TextStyle(
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 13))),
-                          Text(
-                            '${resultado.potencialEmpacable.toStringAsFixed(1)}%',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 13.5,
-                              color: switch (nivelPotencialEmpacable(
-                                  resultado.potencialEmpacable)) {
-                                'ok' => AppColors.ok,
-                                'warn' => AppColors.warn,
-                                _ => AppColors.danger,
-                              },
-                            ),
-                          ),
-                        ],
-                      ),
-                      const Padding(
-                        padding: EdgeInsets.only(top: 3),
-                        child: Text(
-                          'Verde + quebrada + malformada + extra chica.',
-                          style: TextStyle(
-                              fontSize: 11.5, color: AppColors.inkSoft),
-                        ),
-                      ),
                       Padding(
                         padding: const EdgeInsets.only(top: 8),
                         child: _FilaDato(
