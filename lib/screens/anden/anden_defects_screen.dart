@@ -433,7 +433,7 @@ class _AndenDefectsScreenState extends State<AndenDefectsScreen> {
                       children: [
                         ChipSemaforo(
                             texto: etiquetaDisposicion(r.disposicion),
-                            nivel: nivelDisposicion(r.disposicion),
+                            nivel: r.disposicion == 'RECHAZO' ? 'danger' : 'ok',
                             tamano: 15),
                         const SizedBox(width: 10),
                         Text('${r.puntosTotal}/$kPuntosTotales',
