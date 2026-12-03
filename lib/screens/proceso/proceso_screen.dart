@@ -618,7 +618,7 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
                             keyboardType: const TextInputType.numberWithOptions(
                                 decimal: true),
                             inputFormatters: [
-                              FilteringTextInputFormatter.allow(RegExp(r'[\\d.]')),
+                              FilteringTextInputFormatter.allow(RegExp(r'[\d.]')),
                             ],
                             decoration: const InputDecoration(
                               labelText: 'Potencial empacable manual (%)',
