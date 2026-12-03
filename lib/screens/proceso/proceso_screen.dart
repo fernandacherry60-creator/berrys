@@ -476,34 +476,15 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
                 ],
                 if (_paso == 1) ...[
                   const TituloSeccion('Formato de muestreo'),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextFormField(
-                          controller: _larvas,
-                          keyboardType: TextInputType.number,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly
-                          ],
-                          decoration: const InputDecoration(
-                              labelText: 'Frutos con larvas'),
-                          onChanged: (_) => setState(() {}),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: TextFormField(
-                          controller: _frutaBuena,
-                          keyboardType: TextInputType.number,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly
-                          ],
-                          decoration:
-                              const InputDecoration(labelText: 'Fruta buena'),
-                          onChanged: (_) => setState(() {}),
-                        ),
-                      ),
+                  TextFormField(
+                    controller: _larvas,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly
                     ],
+                    decoration: const InputDecoration(
+                        labelText: 'Frutos con larvas'),
+                    onChanged: (_) => setState(() {}),
                   ),
                   const SizedBox(height: 12),
                   // v1.4: defectos agrupados por area de enfoque, como la
@@ -540,21 +521,18 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
                             ],
                           ),
                         ),
+                    if (area == 'Cosecha') ...[
+                      const SizedBox(height: 8),
+                      ContadorDefecto(
+                        label: 'Fruta buena',
+                        valor: _nFrutaBuena,
+                        onChanged: (v) => setState(() {
+                          _frutaBuena.text = '$v';
+                        }),
+                      ),
+                    ],
                   ],
                   const SizedBox(height: 12),
-                  TextFormField(
-                    controller: _pctEmpacableManual,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
-                    inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'[\d.]')),
-                    ],
-                    decoration: const InputDecoration(
-                      labelText: 'Porcentaje empacable manual (%)',
-                      helperText:
-                          'Se guarda como referencia; no sustituye el cálculo original.',
-                    ),
-                  ),
                 ],
                 if (_paso == 2) ...[
                   const TituloSeccion('Resultados'),
@@ -633,6 +611,20 @@ class _ProcesoScreenState extends State<ProcesoScreen> {
                               style: TextStyle(
                                   fontSize: 11.5, color: AppColors.inkSoft),
                             ),
+                          ),
+                          const SizedBox(height: 12),
+                          TextFormField(
+                            controller: _pctEmpacableManual,
+                            keyboardType: const TextInputType.numberWithOptions(
+                                decimal: true),
+                            inputFormatters: [
+                              FilteringTextInputFormatter.allow(RegExp(r'[\\d.]')),
+                            ],
+                            decoration: const InputDecoration(
+                              labelText: 'Potencial empacable manual (%)',
+                              helperText: 'Escribe el porcentaje manualmente.',
+                            ),
+                            onChanged: (_) => setState(() {}),
                           ),
                         ],
                       ),
