@@ -117,8 +117,8 @@ const List<String> kVariedades = ['MYA', 'MARILYN', 'FRYDA'];
 
 /// Presentaciones oficiales con sus pesos requeridos por clamshell
 /// (tabla "Pesos requeridos en frambuesa" - Grupo Ojo Zarco).
-/// Si el peso capturado es menor al minimo: RECHAZO previo a la
-/// inspeccion por bajo peso (igual que Driscoll's).
+/// El peso fuera del rango de la presentacion genera REEMPAQUE.
+/// Los RECHAZOS por defectos conservan prioridad sobre el reempaque.
 class Presentacion {
   final String nombre;
   final int pesoMinG;
