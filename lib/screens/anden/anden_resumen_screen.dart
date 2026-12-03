@@ -489,11 +489,8 @@ class _AndenResumenScreenState extends State<AndenResumenScreen> {
     );
   }
 
-  Color _colorDisposicion(String d) => switch (nivelDisposicion(d)) {
-        'ok' => AppColors.ok,
-        'warn' => AppColors.warn,
-        _ => AppColors.danger,
-      };
+  Color _colorDisposicion(String d) =>
+      d == 'RECHAZO' ? AppColors.danger : AppColors.ok;
 }
 
 /// Fila de dos pares etiqueta/valor del encabezado (Rancho|Sector, ...).
