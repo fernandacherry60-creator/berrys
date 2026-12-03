@@ -1,4 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -52,6 +57,7 @@ class AndenDefectsScreen extends StatefulWidget {
 
 class _AndenDefectsScreenState extends State<AndenDefectsScreen> {
   final _repo = MuestreoRepo();
+  final _picker = ImagePicker();
   final Map<String, int> _conteos = {};
   final List<String> _fotos = [];
   final _cajas = TextEditingController();
@@ -63,6 +69,7 @@ class _AndenDefectsScreenState extends State<AndenDefectsScreen> {
   final _larva = TextEditingController(text: '0');
   final _evaluador = TextEditingController();
   bool _guardando = false;
+  bool _muestreoCerrado = false;
 
   @override
   void initState() {
@@ -99,6 +106,41 @@ class _AndenDefectsScreenState extends State<AndenDefectsScreen> {
       return;
     }
     _canastos.text = '${canastosPorCajas(cajas)}';
+  }
+
+  Future<void> _agregarFoto(ImageSource origen) async {
+    final foto = await _picker.pickImage(
+        source: origen, maxWidth: 1600, imageQuality: 80);
+    if (foto == null) return;
+    final dir = await getApplicationDocumentsDirectory();
+    final fotosDir = Directory(p.join(dir.path, 'fotos'));
+    if (!fotosDir.existsSync()) fotosDir.createSync(recursive: true);
+    final destino = p.join(dir.path, 'fotos',
+        'ev_${DateTime.now().millisecondsSinceEpoch}${p.extension(foto.path)}');
+    await File(foto.path).copy(destino);
+    if (!mounted) return;
+    setState(() => _fotos.add(destino));
+  }
+
+  void _menuFoto() {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          ListTile(
+            leading: const Icon(Icons.photo_camera_outlined),
+            title: const Text('Tomar foto'),
+            onTap: () { Navigator.pop(ctx); _agregarFoto(ImageSource.camera); },
+          ),
+          ListTile(
+            leading: const Icon(Icons.photo_library_outlined),
+            title: const Text('Elegir de la galería'),
+            onTap: () { Navigator.pop(ctx); _agregarFoto(ImageSource.gallery); },
+          ),
+        ]),
+      ),
+    );
   }
 
   /// Verificacion de peso previa a la inspeccion (tabla Grupo Ojo Zarco):
@@ -352,6 +394,87 @@ class _AndenDefectsScreenState extends State<AndenDefectsScreen> {
                       'REEMPAQUE' => 'warn',
                       _ => 'ok',
                     },
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('Muestreo en general',
+                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                        const SizedBox(height: 12),
+                        Row(children: [
+                          Expanded(child: _Num(c: _larva, label: 'Frutos con larva')),
+                          const SizedBox(width: 10),
+                          Expanded(child: TextFormField(
+                            controller: _brix,
+                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                            decoration: const InputDecoration(labelText: 'Grados Brix'),
+                          )),
+                        ]),
+                        const SizedBox(height: 12),
+                        TextFormField(
+                          controller: _peso,
+                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          decoration: const InputDecoration(labelText: 'Peso (g)'),
+                        ),
+                        const SizedBox(height: 14),
+                        const Text('Evidencia', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+                        const SizedBox(height: 8),
+                        if (_fotos.isNotEmpty)
+                          SizedBox(
+                            height: 92,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              itemCount: _fotos.length,
+                              separatorBuilder: (_, __) => const SizedBox(width: 8),
+                              itemBuilder: (_, i) => Stack(children: [
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(10),
+                                  child: Image.file(File(_fotos[i]), width: 92, height: 92, fit: BoxFit.cover),
+                                ),
+                                Positioned(
+                                  top: 2, right: 2,
+                                  child: InkWell(
+                                    onTap: () => setState(() {
+                                      File(_fotos[i]).delete().ignore();
+                                      _fotos.removeAt(i);
+                                    }),
+                                    child: Container(
+                                      decoration: const BoxDecoration(color: Colors.black54, shape: BoxShape.circle),
+                                      padding: const EdgeInsets.all(4),
+                                      child: const Icon(Icons.close, size: 16, color: Colors.white),
+                                    ),
+                                  ),
+                                ),
+                              ]),
+                            ),
+                          ),
+                        OutlinedButton.icon(
+                          onPressed: _menuFoto,
+                          icon: const Icon(Icons.add_a_photo_outlined),
+                          label: const Text('Agregar foto'),
+                        ),
+                        const SizedBox(height: 12),
+                        const Text('Cierre de muestreo', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: const Text('Muestreo cerrado'),
+                          value: _muestreoCerrado,
+                          onChanged: (v) => setState(() => _muestreoCerrado = v),
+                        ),
+                        const Text('Evaluador', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+                        const SizedBox(height: 8),
+                        TextFormField(
+                          controller: _evaluador,
+                          textCapitalization: TextCapitalization.words,
+                          decoration: const InputDecoration(labelText: 'Nombre del evaluador'),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: 100),
