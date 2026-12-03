@@ -34,6 +34,7 @@ flutter:
   assets:
     - assets/icon/
     - assets/branding/
+    - "assets/ayuda visual/"
 
 flutter_launcher_icons:
   android: true
