@@ -69,6 +69,64 @@ class AyudaVisualScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 12),
+                Card(
+                  clipBehavior: Clip.antiAlias,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Padding(
+                        padding: EdgeInsets.fromLTRB(16, 14, 16, 8),
+                        child: Text(
+                          'Ayuda visual oficial · Defectos en frambuesa',
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                      InteractiveViewer(
+                        minScale: 1,
+                        maxScale: 4,
+                        child: Image.asset(
+                          'assets/ayuda visual/ayuda_visual_frambuesa_pagina_1.png',
+                          width: double.infinity,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, __, ___) => const Padding(
+                            padding: EdgeInsets.all(16),
+                            child: Text('No se pudo cargar la lámina de defectos.'),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Card(
+                  clipBehavior: Clip.antiAlias,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Padding(
+                        padding: EdgeInsets.fromLTRB(16, 14, 16, 8),
+                        child: Text(
+                          'Escala de colores y pesos requeridos',
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                      InteractiveViewer(
+                        minScale: 1,
+                        maxScale: 4,
+                        child: Image.asset(
+                          'assets/ayuda visual/ayuda_visual_frambuesa_pagina_2.png',
+                          width: double.infinity,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, __, ___) => const Padding(
+                            padding: EdgeInsets.all(16),
+                            child: Text('No se pudo cargar la lámina de colores y pesos.'),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
                 _GrupoVisual(
                   titulo: 'Andenes · Condición',
                   descripcion: 'Defectos que se evalúan en la condición de la fruta.',
